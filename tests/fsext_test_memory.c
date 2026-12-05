@@ -26,13 +26,17 @@
 #endif
 
 #if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ )
-#if defined( __USE_GNU )
-#include <dlfcn.h>
-#else
+#if !defined( __USE_GNU )
 #define __USE_GNU
+#define FSEXT_TEST_DEFINITION_GNU
+#endif
+
 #include <dlfcn.h>
+
+#if defined( FSEXT_TEST_DEFINITION_GNU )
 #undef __USE_GNU
-#endif /* defined( __USE_GNU ) */
+#undef FSEXT_TEST_DEFINITION_GNU
+#endif
 #endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) */
 
 #include "fsext_test_memory.h"

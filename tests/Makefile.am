@@ -39,10 +39,12 @@ check_SCRIPTS = \
 
 check_PROGRAMS = \
 	fsext_test_attribute_values \
+	fsext_test_attributes_block \
 	fsext_test_bitmap \
 	fsext_test_block \
 	fsext_test_block_data \
 	fsext_test_block_data_handle \
+	fsext_test_block_stream \
 	fsext_test_block_vector \
 	fsext_test_buffer_data_handle \
 	fsext_test_checksum \
@@ -52,6 +54,7 @@ check_PROGRAMS = \
 	fsext_test_extended_attribute \
 	fsext_test_extent \
 	fsext_test_extent_index \
+	fsext_test_extents \
 	fsext_test_extents_footer \
 	fsext_test_extents_header \
 	fsext_test_file_entry \
@@ -77,6 +80,28 @@ fsext_test_attribute_values_SOURCES = \
 	fsext_test_unused.h
 
 fsext_test_attribute_values_LDADD = \
+	../libfsext/libfsext.la \
+	@LIBCERROR_LIBADD@
+
+fsext_test_attributes_block_SOURCES = \
+	fsext_test_attributes_block.c \
+	fsext_test_functions.c fsext_test_functions.h \
+	fsext_test_libbfio.h \
+	fsext_test_libcerror.h \
+	fsext_test_libfsext.h \
+	fsext_test_macros.h \
+	fsext_test_memory.c fsext_test_memory.h \
+	fsext_test_unused.h
+
+fsext_test_attributes_block_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfsext/libfsext.la \
 	@LIBCERROR_LIBADD@
 
@@ -152,6 +177,29 @@ fsext_test_block_data_handle_SOURCES = \
 	fsext_test_unused.h
 
 fsext_test_block_data_handle_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfsext/libfsext.la \
+	@LIBCERROR_LIBADD@
+
+fsext_test_block_stream_SOURCES = \
+	fsext_test_block_stream.c \
+	fsext_test_libcerror.h \
+	fsext_test_libfdata.h \
+	fsext_test_libfsext.h \
+	fsext_test_macros.h \
+	fsext_test_memory.c fsext_test_memory.h \
+	fsext_test_unused.h
+
+fsext_test_block_stream_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
 	@LIBBFIO_LIBADD@ \
 	@LIBCPATH_LIBADD@ \
 	@LIBCFILE_LIBADD@ \
@@ -291,6 +339,28 @@ fsext_test_extent_index_SOURCES = \
 	fsext_test_unused.h
 
 fsext_test_extent_index_LDADD = \
+	../libfsext/libfsext.la \
+	@LIBCERROR_LIBADD@
+
+fsext_test_extents_SOURCES = \
+	fsext_test_extents.c \
+	fsext_test_functions.c fsext_test_functions.h \
+	fsext_test_libbfio.h \
+	fsext_test_libcerror.h \
+	fsext_test_libfsext.h \
+	fsext_test_macros.h \
+	fsext_test_memory.c fsext_test_memory.h \
+	fsext_test_unused.h
+
+fsext_test_extents_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfsext/libfsext.la \
 	@LIBCERROR_LIBADD@
 

@@ -1114,7 +1114,7 @@ int libfsext_internal_volume_read_block_groups(
 	int has_sparse_superblock                        = 0;
 	int result                                       = 0;
 
-#ifdef TODO
+#if defined( TODO )
 	off64_t block_bitmap_offset                      = 0;
 	off64_t inode_bitmap_offset                      = 0;
 #endif
@@ -1514,7 +1514,7 @@ int libfsext_internal_volume_read_block_groups(
 				meta_group_number += 1;
 			}
 		}
-#ifdef TODO
+#if defined( TODO )
 /* TODO get group descriptor of block group */
 
 		block_bitmap_offset  = group_descriptor->block_bitmap_block_number * internal_volume->io_handle->block_size;
@@ -1629,7 +1629,7 @@ int libfsext_internal_volume_read_block_groups(
 
 			goto on_error;
 		}
-#endif /* TODO */
+#endif /* defined( TODO ) */
 		block_group_offset += block_group_size;
 
 		block_group_number++;

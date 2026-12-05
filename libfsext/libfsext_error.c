@@ -77,7 +77,7 @@ int libfsext_error_sprint(
  */
 int libfsext_error_backtrace_fprint(
      libfsext_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

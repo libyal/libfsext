@@ -348,7 +348,9 @@ int main( int argc, char * const argv[] )
 	if( option_extended_options != NULL )
 	{
 #if defined( HAVE_LIBFUSE3 )
-		// fuse_opt_add_arg: Assertion `!args->argv || args->allocated' failed.
+		/* Note fuse_opt_add_arg may fail with:
+		 * fuse_opt_add_arg: Assertion `!args->argv || args->allocated' failed.
+		 */
 		fsextmount_fuse_arguments.argc = 0;
 		fsextmount_fuse_arguments.argv = NULL;
 #endif
