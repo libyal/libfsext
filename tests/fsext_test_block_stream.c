@@ -303,8 +303,8 @@ int fsext_test_block_stream_initialize_from_extents(
 	int result                           = 0;
 
 #if defined( HAVE_FSEXT_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 4;
-	int test_number                 = 0;
+	int number_of_malloc_fail_tests      = 4;
+	int test_number                      = 0;
 #endif
 
 	/* Setup
@@ -670,8 +670,8 @@ int fsext_test_block_stream_initialize(
 	int result                           = 0;
 
 #if defined( HAVE_FSEXT_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 4;
-	int test_number                 = 0;
+	int number_of_malloc_fail_tests      = 4;
+	int test_number                      = 0;
 #endif
 
 	/* Initialize test

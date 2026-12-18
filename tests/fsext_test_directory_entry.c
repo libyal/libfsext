@@ -29,6 +29,7 @@
 
 #include "fsext_test_libcerror.h"
 #include "fsext_test_libfsext.h"
+#include "fsext_test_libuna.h"
 #include "fsext_test_macros.h"
 #include "fsext_test_memory.h"
 #include "fsext_test_unused.h"
@@ -822,9 +823,9 @@ int fsext_test_directory_entry_get_utf8_name_size(
 	 &error );
 
 	result = libfsext_directory_entry_get_utf8_name_size(
-		  directory_entry,
-		  NULL,
-		  &error );
+	          directory_entry,
+	          NULL,
+	          &error );
 
 	FSEXT_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1008,9 +1009,9 @@ int fsext_test_directory_entry_get_utf16_name_size(
 	 &error );
 
 	result = libfsext_directory_entry_get_utf16_name_size(
-		  directory_entry,
-		  NULL,
-		  &error );
+	          directory_entry,
+	          NULL,
+	          &error );
 
 	FSEXT_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1148,6 +1149,224 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsext_directory_entry_compare_with_utf8_string function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_directory_entry_compare_with_utf8_string(
+     libfsext_directory_entry_t *directory_entry )
+{
+	uint8_t utf8_string1[ 5 ] = { 'f', 'i', 'l', 'e', '1' };
+	uint8_t utf8_string2[ 5 ] = { 'f', 'i', 'l', 'e', '2' };
+	uint8_t utf8_string3[ 5 ] = { 'f', 'i', 'l', 'e', '0' };
+
+	libcerror_error_t *error  = NULL;
+	int result                = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsext_directory_entry_compare_with_utf8_string(
+	          directory_entry,
+	          utf8_string1,
+	          5,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBUNA_COMPARE_EQUAL );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_directory_entry_compare_with_utf8_string(
+	          directory_entry,
+	          utf8_string2,
+	          5,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBUNA_COMPARE_GREATER );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_directory_entry_compare_with_utf8_string(
+	          directory_entry,
+	          utf8_string3,
+	          5,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBUNA_COMPARE_LESS );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsext_directory_entry_compare_with_utf8_string(
+	          NULL,
+	          utf8_string1,
+	          5,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_directory_entry_compare_with_utf8_string(
+	          directory_entry,
+	          NULL,
+	          5,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsext_directory_entry_compare_with_utf16_string function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_directory_entry_compare_with_utf16_string(
+     libfsext_directory_entry_t *directory_entry )
+{
+	uint16_t utf16_string1[ 5 ] = { 'f', 'i', 'l', 'e', '1' };
+	uint16_t utf16_string2[ 5 ] = { 'f', 'i', 'l', 'e', '2' };
+	uint16_t utf16_string3[ 5 ] = { 'f', 'i', 'l', 'e', '0' };
+
+	libcerror_error_t *error    = NULL;
+	int result                  = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsext_directory_entry_compare_with_utf16_string(
+	          directory_entry,
+	          utf16_string1,
+	          5,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBUNA_COMPARE_EQUAL );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_directory_entry_compare_with_utf16_string(
+	          directory_entry,
+	          utf16_string2,
+	          5,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBUNA_COMPARE_GREATER );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_directory_entry_compare_with_utf16_string(
+	          directory_entry,
+	          utf16_string3,
+	          5,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBUNA_COMPARE_LESS );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsext_directory_entry_compare_with_utf16_string(
+	          NULL,
+	          utf16_string1,
+	          5,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_directory_entry_compare_with_utf16_string(
+	          directory_entry,
+	          NULL,
+	          5,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSEXT_DLL_IMPORT ) */
 
 /* The main program
@@ -1188,10 +1407,6 @@ int main(
 	FSEXT_TEST_RUN(
 	 "libfsext_directory_entry_read_data",
 	 fsext_test_directory_entry_read_data );
-
-	/* TODO: add tests for libfsext_directory_entry_compare_with_utf8_string */
-
-	/* TODO: add tests for libfsext_directory_entry_compare_with_utf16_string */
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 
@@ -1247,6 +1462,11 @@ int main(
 	 directory_entry );
 
 	FSEXT_TEST_RUN_WITH_ARGS(
+	 "libfsext_directory_entry_compare_with_utf8_string",
+	 fsext_test_directory_entry_compare_with_utf8_string,
+	 directory_entry );
+
+	FSEXT_TEST_RUN_WITH_ARGS(
 	 "libfsext_directory_entry_get_utf16_name_size",
 	 fsext_test_directory_entry_get_utf16_name_size,
 	 directory_entry );
@@ -1254,6 +1474,11 @@ int main(
 	FSEXT_TEST_RUN_WITH_ARGS(
 	 "libfsext_directory_entry_get_utf16_name",
 	 fsext_test_directory_entry_get_utf16_name,
+	 directory_entry );
+
+	FSEXT_TEST_RUN_WITH_ARGS(
+	 "libfsext_directory_entry_compare_with_utf16_string",
+	 fsext_test_directory_entry_compare_with_utf16_string,
 	 directory_entry );
 
 	/* Clean up

@@ -1000,7 +1000,7 @@ If checksum type is CRC-32C, the checksum is stored as 0xffffffff - CRC-32C.
 From observations when EXT4_EA_INODE_FL is set (last) modification time can
 contain a valid timestamp.
 
-According to https://ext4.wiki.kernel.org/index.php/Ext4_Disk_Layout#Large_Extended_Attribute_Values 
+According to https://ext4.wiki.kernel.org/index.php/Ext4_Disk_Layout#Large_Extended_Attribute_Values
 
 ....
 For backward compatibility with older versions of this feature, the

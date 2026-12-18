@@ -20,6 +20,7 @@
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <file_stream.h>
 #include <memory.h>
 #include <types.h>
@@ -28,17 +29,25 @@
 #include <stdlib.h>
 #endif
 
+#include "fsext_test_functions.h"
+#include "fsext_test_libbfio.h"
 #include "fsext_test_libcerror.h"
+#include "fsext_test_libfcache.h"
+#include "fsext_test_libfdata.h"
 #include "fsext_test_libfsext.h"
 #include "fsext_test_macros.h"
 #include "fsext_test_memory.h"
 #include "fsext_test_unused.h"
 
+#include "../libfsext/libfsext_data_blocks.h"
+#include "../libfsext/libfsext_definitions.h"
 #include "../libfsext/libfsext_extent.h"
 #include "../libfsext/libfsext_inode.h"
 #include "../libfsext/libfsext_io_handle.h"
+#include "../libfsext/libfsext_libcdata.h"
 
-/* ext3 inode */
+/* ext3 inode
+ */
 uint8_t fsext_test_inode_data1[ 128 ] = {
 	0x00, 0x04, 0x00, 0x00, 0x3d, 0x13, 0xc1, 0x3f, 0x44, 0x13, 0xc1, 0x3f, 0x44, 0x13, 0xc1, 0x3f,
 	0x00, 0x00, 0x00, 0x00, 0xf4, 0x01, 0x03, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -49,7 +58,8 @@ uint8_t fsext_test_inode_data1[ 128 ] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
 
-/* ext4 inode without EXT4_EXTENTS_FL */
+/* ext4 inode without EXT4_EXTENTS_FL
+ */
 uint8_t fsext_test_inode_data2[ 128 ] = {
 	0xed, 0x41, 0xe8, 0x03, 0x00, 0x04, 0x00, 0x00, 0xdf, 0xc3, 0xd7, 0x49, 0xdf, 0xc3, 0xd7, 0x49,
 	0xdf, 0xc3, 0xd7, 0x49, 0x00, 0x00, 0x00, 0x00, 0xe8, 0x03, 0x03, 0x00, 0x02, 0x00, 0x00, 0x00,
@@ -60,7 +70,8 @@ uint8_t fsext_test_inode_data2[ 128 ] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
 
-/* ext4 inode with EXT4_EXTENTS_FL */
+/* ext4 inode with EXT4_EXTENTS_FL
+ */
 uint8_t fsext_test_inode_data3[ 128 ] = {
 	0xed, 0x41, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0xb4, 0x69, 0x47, 0x55, 0xb4, 0x69, 0x47, 0x55,
 	0xb4, 0x69, 0x47, 0x55, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x02, 0x00, 0x00, 0x00,
@@ -71,7 +82,8 @@ uint8_t fsext_test_inode_data3[ 128 ] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
 
-/* empty inode */
+/* empty inode
+ */
 uint8_t fsext_test_inode_data4[ 128 ] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -329,11 +341,11 @@ int fsext_test_inode_clone(
 	int result                          = 0;
 
 #if defined( HAVE_FSEXT_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 2;
-	int test_number                 = 0;
+	int number_of_malloc_fail_tests     = 2;
+	int test_number                     = 0;
 
 #if defined( OPTIMIZATION_DISABLED )
-	int number_of_memcpy_fail_tests = 1;
+	int number_of_memcpy_fail_tests     = 1;
 #endif
 #endif /* defined( HAVE_FSEXT_TEST_MEMORY ) */
 
@@ -1863,6 +1875,980 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsext_inode_is_empty function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_inode_is_empty(
+     libfsext_inode_t *inode )
+{
+	libcerror_error_t *error = NULL;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsext_inode_is_empty(
+	          inode,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsext_inode_is_empty(
+	          NULL,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsext_inode_get_data_size function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_inode_get_data_size(
+     libfsext_inode_t *inode )
+{
+	libcerror_error_t *error = NULL;
+	uint64_t data_size       = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsext_inode_get_data_size(
+	          inode,
+	          &data_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_EQUAL_UINT64(
+	 "data_size",
+	 data_size,
+	 (uint64_t) 1024 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsext_inode_get_data_size(
+	          NULL,
+	          &data_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_inode_get_data_size(
+	          inode,
+	          NULL,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsext_inode_get_device_identifier function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_inode_get_device_identifier(
+     libfsext_inode_t *inode )
+{
+	libcerror_error_t *error   = NULL;
+	uint32_t device_identifier = 0;
+	int result                 = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsext_inode_get_device_identifier(
+	          inode,
+	          &device_identifier,
+	          &error );
+
+	FSEXT_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsext_inode_get_device_identifier(
+	          NULL,
+	          &device_identifier,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_inode_get_device_identifier(
+	          inode,
+	          NULL,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsext_inode_read_element_data function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_inode_read_element_data(
+     void )
+{
+	libbfio_handle_t *file_io_handle = NULL;
+	libcerror_error_t *error         = NULL;
+	libfcache_cache_t *cache         = NULL;
+	libfdata_vector_t *vector        = NULL;
+	libfsext_io_handle_t *io_handle  = NULL;
+	int result                       = 0;
+	int segment_index                = 0;
+
+	/* Initialize test
+	 */
+	result = fsext_test_open_file_io_handle(
+	          &file_io_handle,
+	          fsext_test_inode_data3,
+	          128,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsext_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	io_handle->format_version = 4;
+	io_handle->block_size     = 1024;
+	io_handle->inode_size     = 128;
+
+	result = libfdata_vector_initialize(
+	          &vector,
+	          128,
+	          (intptr_t *) io_handle,
+	          NULL,
+	          NULL,
+	          (int (*)(intptr_t *, intptr_t *, libfdata_vector_t *, libfdata_cache_t *, int, int, off64_t, size64_t, uint32_t, uint8_t, libcerror_error_t **)) &libfsext_inode_read_element_data,
+	          NULL,
+	          LIBFDATA_DATA_HANDLE_FLAG_NON_MANAGED,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfdata_vector_append_segment(
+	          vector,
+	          &segment_index,
+	          0,
+	          0,
+	          128,
+	          0,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfcache_cache_initialize(
+	          &cache,
+	          1,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases
+	 */
+	result = libfsext_inode_read_element_data(
+	          io_handle,
+	          file_io_handle,
+	          vector,
+	          (libfdata_cache_t *) cache,
+	          0,
+	          0,
+	          0,
+	          128,
+	          0,
+	          0,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsext_inode_read_element_data(
+	          NULL,
+	          file_io_handle,
+	          vector,
+	          (libfdata_cache_t *) cache,
+	          0,
+	          0,
+	          0,
+	          128,
+	          0,
+	          0,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_inode_read_element_data(
+	          io_handle,
+	          file_io_handle,
+	          vector,
+	          (libfdata_cache_t *) cache,
+	          0,
+	          0,
+	          0,
+	          (size64_t) SSIZE_MAX + 1,
+	          0,
+	          0,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfcache_cache_free(
+	          &cache,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfdata_vector_free(
+	          &vector,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsext_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fsext_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( cache != NULL )
+	{
+		libfcache_cache_free(
+		 &cache,
+		 NULL );
+	}
+	if( vector != NULL )
+	{
+		libfdata_vector_free(
+		 &vector,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libfsext_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests libfsext_data_blocks functions with direct, indirect, sparse and error cases
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_inode_data_blocks(
+     void )
+{
+	uint8_t block_image[ 256 ];
+	uint8_t cycle_data[ 4 ];
+	uint8_t data_ref[ 60 ];
+
+	libbfio_handle_t *file_io_handle = NULL;
+	libcdata_array_t *extents_array  = NULL;
+	libcerror_error_t *error         = NULL;
+	libfsext_extent_t *last_extent   = NULL;
+	libfsext_io_handle_t *io_handle  = NULL;
+	int number_of_extents            = 0;
+	int result                       = 0;
+
+	/* Build a 16-block image with block_size = 16 (4 uint32 block pointers per block)
+	 */
+	if( memory_set(
+	     block_image,
+	     0,
+	     256 ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_set(
+	     data_ref,
+	     0,
+	     60 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	/* Direct blocks: 1, 2 (merged), 0, 0 (sparse merged), 5, rest 0
+	 */
+	byte_stream_copy_from_uint32_little_endian( &( data_ref[ 0 ] ), 1 );
+	byte_stream_copy_from_uint32_little_endian( &( data_ref[ 4 ] ), 2 );
+	byte_stream_copy_from_uint32_little_endian( &( data_ref[ 16 ] ), 5 );
+
+	/* Single indirect: block 1 -> [ 10, 11, 0, 12 ]
+	 */
+	byte_stream_copy_from_uint32_little_endian( &( data_ref[ 48 ] ), 1 );
+	byte_stream_copy_from_uint32_little_endian( &( block_image[ 1 * 16 + 0 ] ), 10 );
+	byte_stream_copy_from_uint32_little_endian( &( block_image[ 1 * 16 + 4 ] ), 11 );
+	byte_stream_copy_from_uint32_little_endian( &( block_image[ 1 * 16 + 12 ] ), 12 );
+
+	/* Double indirect: block 2 -> [ 3, 0, 0, 0 ]; block 3 -> [ 13, 14, 0, 0 ]
+	 */
+	byte_stream_copy_from_uint32_little_endian( &( data_ref[ 52 ] ), 2 );
+	byte_stream_copy_from_uint32_little_endian( &( block_image[ 2 * 16 + 0 ] ), 3 );
+	byte_stream_copy_from_uint32_little_endian( &( block_image[ 3 * 16 + 0 ] ), 13 );
+	byte_stream_copy_from_uint32_little_endian( &( block_image[ 3 * 16 + 4 ] ), 14 );
+
+	/* Triple indirect: block 4 -> [ 5, 0, 0, 0 ]; block 5 -> [ 6, 0, 0, 0 ]; block 6 -> [ 15, 0, 0, 0 ]
+	 */
+	byte_stream_copy_from_uint32_little_endian( &( data_ref[ 56 ] ), 4 );
+	byte_stream_copy_from_uint32_little_endian( &( block_image[ 4 * 16 + 0 ] ), 5 );
+	byte_stream_copy_from_uint32_little_endian( &( block_image[ 5 * 16 + 0 ] ), 6 );
+	byte_stream_copy_from_uint32_little_endian( &( block_image[ 6 * 16 + 0 ] ), 15 );
+
+	result = fsext_test_open_file_io_handle(
+	          &file_io_handle,
+	          block_image,
+	          256,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsext_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	io_handle->block_size = 16;
+
+	result = libcdata_array_initialize(
+	          &extents_array,
+	          0,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test direct + single + double + triple indirect blocks
+	 */
+	result = libfsext_data_blocks_read_inode_data_reference(
+	          extents_array,
+	          io_handle,
+	          file_io_handle,
+	          40,
+	          data_ref,
+	          60,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_array_get_number_of_entries(
+	          extents_array,
+	          &number_of_extents,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_GREATER_THAN_INT(
+	 "number_of_extents",
+	 number_of_extents,
+	 0 );
+
+	result = libcdata_array_empty(
+	          extents_array,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &libfsext_extent_free,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test sparse indirect pointers (data_ref[48..59] == 0 with number_of_blocks = 40)
+	 */
+	if( memory_set(
+	     &( data_ref[ 48 ] ),
+	     0,
+	     12 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	result = libfsext_data_blocks_read_inode_data_reference(
+	          extents_array,
+	          io_handle,
+	          file_io_handle,
+	          40,
+	          data_ref,
+	          60,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsext_data_blocks_get_last_extent(
+	          extents_array,
+	          NULL,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_data_blocks_get_last_extent(
+	          NULL,
+	          &last_extent,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_data_blocks_read_inode_data_reference(
+	          extents_array,
+	          NULL,
+	          file_io_handle,
+	          40,
+	          data_ref,
+	          60,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->block_size = 0;
+
+	result = libfsext_data_blocks_read_inode_data_reference(
+	          extents_array,
+	          io_handle,
+	          file_io_handle,
+	          40,
+	          data_ref,
+	          60,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->block_size = 16;
+
+	result = libfsext_data_blocks_read_inode_data_reference(
+	          extents_array,
+	          io_handle,
+	          file_io_handle,
+	          40,
+	          NULL,
+	          60,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_data_blocks_read_inode_data_reference(
+	          extents_array,
+	          io_handle,
+	          file_io_handle,
+	          40,
+	          data_ref,
+	          59,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfsext_data_blocks_read_data error cases including self-referential cycle
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 cycle_data,
+	 7 );
+
+	result = libfsext_data_blocks_read_data(
+	          extents_array,
+	          NULL,
+	          file_io_handle,
+	          100,
+	          7,
+	          cycle_data,
+	          4,
+	          0,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_data_blocks_read_data(
+	          extents_array,
+	          io_handle,
+	          file_io_handle,
+	          100,
+	          7,
+	          NULL,
+	          4,
+	          0,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_data_blocks_read_data(
+	          extents_array,
+	          io_handle,
+	          file_io_handle,
+	          100,
+	          7,
+	          cycle_data,
+	          3,
+	          0,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_data_blocks_read_data(
+	          extents_array,
+	          io_handle,
+	          file_io_handle,
+	          100,
+	          7,
+	          cycle_data,
+	          4,
+	          4,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_data_blocks_read_data(
+	          extents_array,
+	          io_handle,
+	          file_io_handle,
+	          100,
+	          7,
+	          cycle_data,
+	          4,
+	          0,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfsext_data_blocks_read_file_io_handle error cases
+	 */
+	result = libfsext_data_blocks_read_file_io_handle(
+	          extents_array,
+	          NULL,
+	          file_io_handle,
+	          100,
+	          1,
+	          1,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->block_size = 0;
+
+	result = libfsext_data_blocks_read_file_io_handle(
+	          extents_array,
+	          io_handle,
+	          file_io_handle,
+	          100,
+	          1,
+	          1,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->block_size = 16;
+
+	result = libfsext_data_blocks_read_file_io_handle(
+	          extents_array,
+	          io_handle,
+	          NULL,
+	          100,
+	          1,
+	          1,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libcdata_array_free(
+	          &extents_array,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &libfsext_extent_free,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsext_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fsext_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( extents_array != NULL )
+	{
+		libcdata_array_free(
+		 &extents_array,
+		 (int (*)(intptr_t **, libcerror_error_t **)) &libfsext_extent_free,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libfsext_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSEXT_DLL_IMPORT ) */
 
 /* The main program
@@ -1905,7 +2891,13 @@ int main(
 	 "libfsext_inode_read_data",
 	 fsext_test_inode_read_data );
 
-	/* TODO: add tests for libfsext_inode_read_element_data */
+	FSEXT_TEST_RUN(
+	 "libfsext_inode_read_element_data",
+	 fsext_test_inode_read_element_data );
+
+	FSEXT_TEST_RUN(
+	 "libfsext_data_blocks",
+	 fsext_test_inode_data_blocks );
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 
@@ -1980,7 +2972,10 @@ int main(
 	 "error",
 	 error );
 
-/* TODO add test for libfsext_inode_is_empty */
+	FSEXT_TEST_RUN_WITH_ARGS(
+	 "libfsext_inode_is_empty",
+	 fsext_test_inode_is_empty,
+	 inode );
 
 	FSEXT_TEST_RUN_WITH_ARGS(
 	 "libfsext_inode_get_access_time",
@@ -2017,7 +3012,10 @@ int main(
 	 fsext_test_inode_get_number_of_links,
 	 inode );
 
-/* TODO add test for libfsext_inode_get_data_size */
+	FSEXT_TEST_RUN_WITH_ARGS(
+	 "libfsext_inode_get_data_size",
+	 fsext_test_inode_get_data_size,
+	 inode );
 
 	FSEXT_TEST_RUN_WITH_ARGS(
 	 "libfsext_inode_get_owner_identifier",
@@ -2035,6 +3033,11 @@ int main(
 	 inode );
 
 	FSEXT_TEST_RUN_WITH_ARGS(
+	 "libfsext_inode_get_device_identifier",
+	 fsext_test_inode_get_device_identifier,
+	 inode );
+
+	FSEXT_TEST_RUN_WITH_ARGS(
 	 "libfsext_inode_get_device_number",
 	 fsext_test_inode_get_device_number,
 	 inode );
@@ -2048,8 +3051,6 @@ int main(
 	 "libfsext_inode_get_extent_by_index",
 	 fsext_test_inode_get_extent_by_index,
 	 inode );
-
-/* TODO add test for libfsext_inode_read_element_data */
 
 	/* Clean up
 	 */

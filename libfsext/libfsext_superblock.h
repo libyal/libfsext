@@ -187,8 +187,8 @@ struct libfsext_superblock
 	uint8_t number_of_pre_allocated_blocks_per_directory;
 
 	/* Journal identifier
+	 * TODO: implement
 	 */
-	/* TODO: implement */
 
 	/* Journal inode
 	 */
@@ -203,8 +203,8 @@ struct libfsext_superblock
 	uint32_t head_of_orphan_inode_list;
 
 	/* Htree hash seed
+	 * TODO: implement
 	 */
-	/* TODO: implement */
 
 	/* Default hash version
 	 */
@@ -231,8 +231,8 @@ struct libfsext_superblock
 	uint32_t metadata_checksum_seed;
 
 	/* Backup journal inodes
+	 * TODO: implement
 	 */
-/* TODO: implement */
 
 	/* Format version
 	 */

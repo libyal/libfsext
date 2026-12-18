@@ -88,7 +88,12 @@ int libfsext_bitmap_initialize(
 		 "%s: unable to clear bitmap.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *bitmap );
+
+		*bitmap = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

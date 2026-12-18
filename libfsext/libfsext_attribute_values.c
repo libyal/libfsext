@@ -91,7 +91,12 @@ int libfsext_attribute_values_initialize(
 		 "%s: unable to clear attribute values.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *attribute_values );
+
+		*attribute_values = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

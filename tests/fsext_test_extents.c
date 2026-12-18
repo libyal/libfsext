@@ -1203,17 +1203,17 @@ on_error:
 int fsext_test_extents_read_file_io_handle(
      void )
 {
-	libcdata_array_t *extents_array = NULL;
-	libcerror_error_t *error        = NULL;
+	libcdata_array_t *extents_array  = NULL;
+	libcerror_error_t *error         = NULL;
 	libbfio_handle_t *file_io_handle = NULL;
-	libfsext_extent_t *extent       = NULL;
-	libfsext_io_handle_t *io_handle = NULL;
-	int number_of_extents           = 0;
-	int result                      = 0;
+	libfsext_extent_t *extent        = NULL;
+	libfsext_io_handle_t *io_handle  = NULL;
+	int number_of_extents            = 0;
+	int result                       = 0;
 
 #if defined( HAVE_FSEXT_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 5;
-	int test_number                 = 0;
+	int number_of_malloc_fail_tests  = 5;
+	int test_number                  = 0;
 #endif
 
 	/* Setup

@@ -43,8 +43,8 @@
 #include "libfsext_libcnotify.h"
 #include "libfsext_libfdata.h"
 #include "libfsext_libfdatetime.h"
-#include "libfsext_unused.h"
 #include "libfsext_types.h"
+#include "libfsext_unused.h"
 
 #include "fsext_inode.h"
 
@@ -607,7 +607,8 @@ int libfsext_inode_read_data(
 		}
 		else
 		{
-/* TODO implement, extended attribute value data checksum */
+			/* TODO implement, extended attribute value data checksum
+			 */
 			byte_stream_copy_to_uint32_little_endian(
 			 ( (fsext_inode_ext2_t *) data )->access_time,
 			 value_32bit );
@@ -616,7 +617,8 @@ int libfsext_inode_read_data(
 			 function,
 			 value_32bit );
 
-/* TODO implement, lower 32-bit of extended attribute reference count */
+			/* TODO implement, lower 32-bit of extended attribute reference count
+			 */
 			byte_stream_copy_to_uint32_little_endian(
 			 ( (fsext_inode_ext2_t *) data )->inode_change_time,
 			 value_32bit );
@@ -625,7 +627,8 @@ int libfsext_inode_read_data(
 			 function,
 			 value_32bit );
 
-/* TODO implement, lower 32-bit of extended attribute owner inode number */
+			/* TODO implement, lower 32-bit of extended attribute owner inode number
+			 */
 			byte_stream_copy_to_uint32_little_endian(
 			 ( (fsext_inode_ext2_t *) data )->modification_time,
 			 value_32bit );
@@ -700,7 +703,8 @@ int libfsext_inode_read_data(
 			}
 			else
 			{
-/* TODO implement, upper 32-bit of extended attribute reference count */
+				/* TODO implement, upper 32-bit of extended attribute reference count
+				 */
 				byte_stream_copy_to_uint32_little_endian(
 				 ( (fsext_inode_ext4_t *) data )->version_lower,
 				 value_32bit );
@@ -723,7 +727,8 @@ int libfsext_inode_read_data(
 	}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
-/* TODO check if corresponding flag in superblock is set? */
+	/* TODO check if corresponding flag in superblock is set?
+	 */
 
 	supported_inode_flags = 0x00000001UL
 	                      | 0x00000002UL
@@ -806,9 +811,11 @@ int libfsext_inode_read_data(
 	}
 	else
 	{
-		/* TODO: fragment_block_index */
+		/* TODO: fragment_block_index
+		 */
 
-		/* TODO: fragment_size */
+		/* TODO: fragment_size
+		 */
 	}
 	byte_stream_copy_to_uint16_little_endian(
 	 ( (fsext_inode_ext2_t *) data )->owner_identifier_upper,
@@ -1405,7 +1412,8 @@ int libfsext_inode_read_data(
 			 function,
 			 stored_checksum );
 
-/* TODO print version */
+			/* TODO print version
+			 */
 		}
 	}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
@@ -1758,12 +1766,14 @@ int libfsext_inode_read_data_reference(
 		else if( ( ( inode->file_mode & 0xf000 ) == LIBFSEXT_FILE_TYPE_CHARACTER_DEVICE )
 		      || ( ( inode->file_mode & 0xf000 ) == LIBFSEXT_FILE_TYPE_BLOCK_DEVICE ) )
 		{
-			/* The major and minor device numbers are stored in inode->data_reference */
+			/* The major and minor device numbers are stored in inode->data_reference
+			 */
 		}
 		else if( ( ( inode->file_mode & 0xf000 ) == 0xa000 )
 		      && ( inode->data_size < 60 ) )
 		{
-			/* The symbolic link target path is stored in inode->data_reference */
+			/* The symbolic link target path is stored in inode->data_reference
+			 */
 		}
 		else if( ( io_handle->format_version == 4 )
 		      && ( ( inode->flags & LIBFSEXT_INODE_FLAG_HAS_EXTENTS ) != 0 ) )

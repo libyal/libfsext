@@ -29,8 +29,8 @@
 
 #include "fsext_test_functions.h"
 #include "fsext_test_libcerror.h"
-#include "fsext_test_libfdata.h"
 #include "fsext_test_libfcache.h"
+#include "fsext_test_libfdata.h"
 #include "fsext_test_libfsext.h"
 #include "fsext_test_macros.h"
 #include "fsext_test_memory.h"
@@ -40,7 +40,8 @@
 #include "../libfsext/libfsext_inode.h"
 #include "../libfsext/libfsext_io_handle.h"
 
-/* ext3 inode */
+/* ext3 inode
+ */
 uint8_t fsext_test_inode_data1[ 128 ] = {
 	0x00, 0x04, 0x00, 0x00, 0x3d, 0x13, 0xc1, 0x3f, 0x44, 0x13, 0xc1, 0x3f, 0x44, 0x13, 0xc1, 0x3f,
 	0x00, 0x00, 0x00, 0x00, 0xf4, 0x01, 0x03, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -311,10 +312,10 @@ int fsext_test_block_vector_initialize(
 	fsext_test_malloc_attempts_before_fail = 0;
 
 	result = libfsext_block_vector_initialize(
-		  &block_vector,
-		  io_handle,
-		  inode,
-		  &error );
+	          &block_vector,
+	          io_handle,
+	          inode,
+	          &error );
 
 	if( fsext_test_malloc_attempts_before_fail != -1 )
 	{

@@ -239,7 +239,7 @@ PyObject *pyfsext_extended_attribute_new(
            PyObject *parent_object )
 {
 	pyfsext_extended_attribute_t *pyfsext_extended_attribute = NULL;
-	static char *function                                      = "pyfsext_extended_attribute_new";
+	static char *function                                    = "pyfsext_extended_attribute_new";
 
 	if( extended_attribute == NULL )
 	{
@@ -253,8 +253,8 @@ PyObject *pyfsext_extended_attribute_new(
 	/* PyObject_New does not invoke tp_init
 	 */
 	pyfsext_extended_attribute = PyObject_New(
-	                               struct pyfsext_extended_attribute,
-	                               &pyfsext_extended_attribute_type_object );
+	                              struct pyfsext_extended_attribute,
+	                              &pyfsext_extended_attribute_type_object );
 
 	if( pyfsext_extended_attribute == NULL )
 	{
@@ -977,7 +977,7 @@ PyObject *pyfsext_extended_attribute_seek_offset(
 
 	Py_END_ALLOW_THREADS
 
- 	if( offset == -1 )
+	if( offset == -1 )
 	{
 		pyfsext_error_raise(
 		 error,
@@ -1215,7 +1215,7 @@ PyObject *pyfsext_extended_attribute_get_extent_by_index(
 		goto on_error;
 	}
 	tuple_object = PyTuple_New(
-                        3 );
+	                3 );
 
 	integer_object = pyfsext_integer_signed_new_from_64bit(
 	                  (int64_t) extent_offset );

@@ -35,8 +35,8 @@
 #include "libfsext_libcdata.h"
 #include "libfsext_libcerror.h"
 #include "libfsext_libcnotify.h"
-#include "libfsext_libfdata.h"
 #include "libfsext_libfcache.h"
+#include "libfsext_libfdata.h"
 #include "libfsext_libuna.h"
 
 /* Creates a directory
@@ -302,7 +302,8 @@ int libfsext_directory_read_block_data(
 		}
 		data_offset += directory_entry->size;
 
-/* TODO lost+found has directory entries with size but no values */
+		/* TODO lost+found has directory entries with size but no values
+		 */
 		if( ( ( directory_entry->name_size == 2 )
 		  && ( directory_entry->name[ 0 ] == '.' ) )
 		 || ( ( directory_entry->name_size == 3 )
@@ -496,7 +497,8 @@ int libfsext_directory_read_inline_data(
 		}
 		data_offset += directory_entry->size;
 
-/* TODO lost+found has directory entries with size but no values */
+		/* TODO lost+found has directory entries with size but no values
+		 */
 		if( ( ( directory_entry->name_size == 2 )
 		  && ( directory_entry->name[ 0 ] == '.' ) )
 		 || ( ( directory_entry->name_size == 3 )

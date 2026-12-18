@@ -227,7 +227,12 @@ int info_handle_initialize(
 		 "%s: unable to clear info handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *info_handle );
+
+		*info_handle = NULL;
+
+		return( -1 );
 	}
 	if( libbfio_file_range_initialize(
 	     &( ( *info_handle )->input_file_io_handle ),
@@ -1056,18 +1061,18 @@ int info_handle_posix_time_in_seconds_value_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libfdatetime_posix_time_copy_to_utf16_string(
-			  posix_time,
-			  (uint16_t *) date_time_string,
-			  32,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
-			  error );
+		          posix_time,
+		          (uint16_t *) date_time_string,
+		          32,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
+		          error );
 #else
 		result = libfdatetime_posix_time_copy_to_utf8_string(
-			  posix_time,
-			  (uint8_t *) date_time_string,
-			  32,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
-			  error );
+		          posix_time,
+		          (uint8_t *) date_time_string,
+		          32,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -1177,18 +1182,18 @@ int info_handle_posix_time_in_nano_seconds_value_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libfdatetime_posix_time_copy_to_utf16_string(
-			  posix_time,
-			  (uint16_t *) date_time_string,
-			  32,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
-			  error );
+		          posix_time,
+		          (uint16_t *) date_time_string,
+		          32,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
+		          error );
 #else
 		result = libfdatetime_posix_time_copy_to_utf8_string(
-			  posix_time,
-			  (uint8_t *) date_time_string,
-			  32,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
-			  error );
+		          posix_time,
+		          (uint8_t *) date_time_string,
+		          32,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -1697,7 +1702,8 @@ int info_handle_file_entry_value_with_name_fprint(
 
 		goto on_error;
 	}
-/* TODO move into function */
+	/* TODO move into function
+	 */
 	if( ( file_mode & 0x0001 ) != 0 )
 	{
 		file_mode_string[ 9 ] = 'x';
@@ -2850,7 +2856,8 @@ int info_handle_file_entry_fprint_by_identifier(
 	}
 	else
 	{
-/* TODO implement is allocated */
+		/* TODO implement is allocated
+		 */
 		if( info_handle_file_entry_value_with_name_fprint(
 		     info_handle,
 		     file_entry,
@@ -2908,9 +2915,9 @@ int info_handle_file_entry_fprint_by_path(
      libcerror_error_t **error )
 {
 	libfsext_file_entry_t *file_entry = NULL;
-	static char *function              = "info_handle_file_entry_fprint_by_path";
-	size_t path_length                 = 0;
-	int result                         = 0;
+	static char *function             = "info_handle_file_entry_fprint_by_path";
+	size_t path_length                = 0;
+	int result                        = 0;
 
 	if( info_handle == NULL )
 	{
@@ -3474,7 +3481,8 @@ int info_handle_volume_fprint(
 
 		goto on_error;
 	}
-/* TODO print more info */
+	/* TODO print more info
+	 */
 
 	fprintf(
 	 info_handle->notify_stream,

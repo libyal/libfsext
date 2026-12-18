@@ -696,6 +696,56 @@ int fsext_test_check_volume_signature_file_io_handle(
 	 "error",
 	 error );
 
+	/* Test check volume signature with valid ext signature
+	 */
+	empty_block[ 1080 ] = 0x53;
+	empty_block[ 1081 ] = 0xef;
+
+	result = fsext_test_open_file_io_handle(
+	          &file_io_handle,
+	          empty_block,
+	          sizeof( uint8_t ) * 8192,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_check_volume_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = fsext_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
 
 on_error:
@@ -796,8 +846,7 @@ int main(
 	 fsext_test_set_codepage );
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
-	if( ( source != NULL )
-	 && ( volume_offset == 0 ) )
+	if( volume_offset == 0 )
 	{
 		FSEXT_TEST_RUN_WITH_ARGS(
 		 "libfsext_check_volume_signature",

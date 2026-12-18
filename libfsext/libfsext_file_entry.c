@@ -3358,7 +3358,7 @@ int libfsext_internal_file_entry_get_sub_file_entry_by_index(
 	libfsext_directory_entry_t *safe_directory_entry = NULL;
 	libfsext_inode_t *inode                          = NULL;
 	libfsext_inode_t *safe_inode                     = NULL;
-	static char *function                            = "libfsext_file_entry_get_sub_file_entry_by_index";
+	static char *function                            = "libfsext_internal_file_entry_get_sub_file_entry_by_index";
 
 	if( internal_file_entry == NULL )
 	{
@@ -3649,6 +3649,7 @@ int libfsext_internal_file_entry_get_sub_file_entry_by_utf8_name(
 	libfsext_directory_entry_t *directory_entry     = NULL;
 	libfsext_directory_entry_t *sub_directory_entry = NULL;
 	libfsext_inode_t *inode                         = NULL;
+	libfsext_inode_t *safe_inode                    = NULL;
 	static char *function                           = "libfsext_internal_file_entry_get_sub_file_entry_by_utf8_name";
 	int result                                      = 0;
 
@@ -3723,6 +3724,49 @@ int libfsext_internal_file_entry_get_sub_file_entry_by_utf8_name(
 	{
 		return( 0 );
 	}
+	if( libfsext_inode_table_get_inode_by_number(
+	     internal_file_entry->inode_table,
+	     internal_file_entry->file_io_handle,
+	     directory_entry->inode_number,
+	     &inode,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve inode number: %" PRIu32 ".",
+		 function,
+		 directory_entry->inode_number );
+
+		goto on_error;
+	}
+	if( inode == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
+		 "%s: missing inode: %" PRIu32 ".",
+		 function,
+		 directory_entry->inode_number );
+
+		goto on_error;
+	}
+	if( libfsext_inode_clone(
+	     &safe_inode,
+	     inode,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 "%s: unable to create inode.",
+		 function );
+
+		goto on_error;
+	}
 	if( libfsext_directory_entry_clone(
 	     &sub_directory_entry,
 	     directory_entry,
@@ -3737,8 +3781,7 @@ int libfsext_internal_file_entry_get_sub_file_entry_by_utf8_name(
 
 		goto on_error;
 	}
-/* TODO set inode */
-	/* libfsext_file_entry_initialize takes over management of sub_directory_entry
+	/* libfsext_file_entry_initialize takes over management of safe_inode and sub_directory_entry
 	 */
 	if( libfsext_file_entry_initialize(
 	     sub_file_entry,
@@ -3746,7 +3789,7 @@ int libfsext_internal_file_entry_get_sub_file_entry_by_utf8_name(
 	     internal_file_entry->file_io_handle,
 	     internal_file_entry->inode_table,
 	     sub_directory_entry->inode_number,
-	     inode,
+	     safe_inode,
 	     sub_directory_entry,
 	     error ) != 1 )
 	{
@@ -3766,6 +3809,12 @@ on_error:
 	{
 		libfsext_directory_entry_free(
 		 &sub_directory_entry,
+		 NULL );
+	}
+	if( safe_inode != NULL )
+	{
+		libfsext_inode_free(
+		 &safe_inode,
 		 NULL );
 	}
 	return( -1 );
@@ -3835,12 +3884,14 @@ int libfsext_file_entry_get_sub_file_entry_by_utf8_name(
 		return( -1 );
 	}
 #endif
-	if( libfsext_internal_file_entry_get_sub_file_entry_by_utf8_name(
-	     internal_file_entry,
-	     utf8_string,
-	     utf8_string_length,
-	     sub_file_entry,
-	     error ) != 1 )
+	result = libfsext_internal_file_entry_get_sub_file_entry_by_utf8_name(
+	          internal_file_entry,
+	          utf8_string,
+	          utf8_string_length,
+	          sub_file_entry,
+	          error );
+
+	if( result == -1 )
 	{
 		libcerror_error_set(
 		 error,
@@ -3882,6 +3933,7 @@ int libfsext_internal_file_entry_get_sub_file_entry_by_utf16_name(
 	libfsext_directory_entry_t *directory_entry     = NULL;
 	libfsext_directory_entry_t *sub_directory_entry = NULL;
 	libfsext_inode_t *inode                         = NULL;
+	libfsext_inode_t *safe_inode                    = NULL;
 	static char *function                           = "libfsext_internal_file_entry_get_sub_file_entry_by_utf16_name";
 	int result                                      = 0;
 
@@ -3956,6 +4008,49 @@ int libfsext_internal_file_entry_get_sub_file_entry_by_utf16_name(
 	{
 		return( 0 );
 	}
+	if( libfsext_inode_table_get_inode_by_number(
+	     internal_file_entry->inode_table,
+	     internal_file_entry->file_io_handle,
+	     directory_entry->inode_number,
+	     &inode,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve inode number: %" PRIu32 ".",
+		 function,
+		 directory_entry->inode_number );
+
+		goto on_error;
+	}
+	if( inode == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
+		 "%s: missing inode: %" PRIu32 ".",
+		 function,
+		 directory_entry->inode_number );
+
+		goto on_error;
+	}
+	if( libfsext_inode_clone(
+	     &safe_inode,
+	     inode,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 "%s: unable to create inode.",
+		 function );
+
+		goto on_error;
+	}
 	if( libfsext_directory_entry_clone(
 	     &sub_directory_entry,
 	     directory_entry,
@@ -3970,8 +4065,7 @@ int libfsext_internal_file_entry_get_sub_file_entry_by_utf16_name(
 
 		goto on_error;
 	}
-/* TODO set inode */
-	/* libfsext_file_entry_initialize takes over management of sub_directory_entry
+	/* libfsext_file_entry_initialize takes over management of safe_inode and sub_directory_entry
 	 */
 	if( libfsext_file_entry_initialize(
 	     sub_file_entry,
@@ -3979,7 +4073,7 @@ int libfsext_internal_file_entry_get_sub_file_entry_by_utf16_name(
 	     internal_file_entry->file_io_handle,
 	     internal_file_entry->inode_table,
 	     sub_directory_entry->inode_number,
-	     inode,
+	     safe_inode,
 	     sub_directory_entry,
 	     error ) != 1 )
 	{
@@ -3999,6 +4093,12 @@ on_error:
 	{
 		libfsext_directory_entry_free(
 		 &sub_directory_entry,
+		 NULL );
+	}
+	if( safe_inode != NULL )
+	{
+		libfsext_inode_free(
+		 &safe_inode,
 		 NULL );
 	}
 	return( -1 );
@@ -4068,12 +4168,14 @@ int libfsext_file_entry_get_sub_file_entry_by_utf16_name(
 		return( -1 );
 	}
 #endif
-	if( libfsext_internal_file_entry_get_sub_file_entry_by_utf16_name(
-	     internal_file_entry,
-	     utf16_string,
-	     utf16_string_length,
-	     sub_file_entry,
-	     error ) != 1 )
+	result = libfsext_internal_file_entry_get_sub_file_entry_by_utf16_name(
+	          internal_file_entry,
+	          utf16_string,
+	          utf16_string_length,
+	          sub_file_entry,
+	          error );
+
+	if( result == -1 )
 	{
 		libcerror_error_set(
 		 error,
@@ -4314,7 +4416,7 @@ off64_t libfsext_file_entry_seek_offset(
          libcerror_error_t **error )
 {
 	libfsext_internal_file_entry_t *internal_file_entry = NULL;
-	static char *function                                = "libfsext_file_entry_seek_offset";
+	static char *function                               = "libfsext_file_entry_seek_offset";
 
 	if( file_entry == NULL )
 	{
@@ -4575,7 +4677,7 @@ int libfsext_file_entry_get_number_of_extents(
 {
 	libfsext_internal_file_entry_t *internal_file_entry = NULL;
 	static char *function                               = "libfsext_file_entry_get_number_of_extents";
-	int result                                           = 1;
+	int result                                          = 1;
 
 	if( file_entry == NULL )
 	{

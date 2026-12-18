@@ -69,9 +69,9 @@ DISTCLEANFILES = \
 	config.log \
 	libfsext.pc \
 	libfsext.spec \
+	po/Makevars \
 	Makefile \
-	Makefile.in \
-	po/Makevars
+	Makefile.in
 
 pkgconfigdir = $(libdir)/pkgconfig
 

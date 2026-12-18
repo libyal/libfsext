@@ -88,7 +88,12 @@ int libfsext_extents_footer_initialize(
 		 "%s: unable to clear extents footer.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *extents_footer );
+
+		*extents_footer = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

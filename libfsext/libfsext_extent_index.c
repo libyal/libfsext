@@ -88,7 +88,12 @@ int libfsext_extent_index_initialize(
 		 "%s: unable to clear extent index.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *extent_index );
+
+		*extent_index = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -242,7 +247,7 @@ int libfsext_extent_index_read_data(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: physical block number\t\t\t: %" PRIu32 "\n",
+		 "%s: physical block number\t\t\t: %" PRIu64 "\n",
 		 function,
 		 extent_index->physical_block_number );
 

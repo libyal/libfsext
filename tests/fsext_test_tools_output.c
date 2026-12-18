@@ -91,11 +91,14 @@ int main(
 	 "fsexttools_output_initialize",
 	 fsext_test_tools_output_initialize )
 
-	/* TODO add tests for fsexttools_output_copyright_fprint */
+	/* TODO add tests for fsexttools_output_copyright_fprint
+	 */
 
-	/* TODO add tests for fsexttools_output_version_fprint */
+	/* TODO add tests for fsexttools_output_version_fprint
+	 */
 
-	/* TODO add tests for fsexttools_output_version_detailed_fprint */
+	/* TODO add tests for fsexttools_output_version_detailed_fprint
+	 */
 
 	return( EXIT_SUCCESS );
 

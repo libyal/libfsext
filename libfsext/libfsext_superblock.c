@@ -100,7 +100,12 @@ int libfsext_superblock_initialize(
 		 "%s: unable to clear superblock.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *superblock );
+
+		*superblock = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -454,7 +459,8 @@ int libfsext_superblock_read_data(
 			return( -1 );
 		}
 
-/* TODO print interval as duration? */
+		/* TODO print interval as duration?
+		 */
 		byte_stream_copy_to_uint32_little_endian(
 		 ( (fsext_superblock_ext2_t *) data )->consistency_check_interval,
 		 value_32bit );
@@ -524,7 +530,8 @@ int libfsext_superblock_read_data(
 
 		return( -1 );
 	}
-/* TODO add sanity check of fragment size */
+	/* TODO add sanity check of fragment size
+	 */
 
 	if( superblock->format_revision == 1 )
 	{

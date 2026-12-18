@@ -35,7 +35,15 @@
 #include "fsext_test_memory.h"
 #include "fsext_test_unused.h"
 
+#include "../libfsext/libfsext_definitions.h"
 #include "../libfsext/libfsext_group_descriptor.h"
+#include "../libfsext/libfsext_io_handle.h"
+
+uint8_t fsext_test_group_descriptor_data1[ 64 ] = {
+	0x03, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 0x10, 0x00, 0x20, 0x00,
+	0x02, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x12, 0x78, 0x56, 0x0a, 0x00, 0x01, 0x00,
+	0x01, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x04, 0x00, 0x05, 0x00,
+	0x06, 0x00, 0x07, 0x00, 0x08, 0x00, 0x00, 0x00, 0x9a, 0xbc, 0xde, 0xf0, 0x00, 0x00, 0x00, 0x00 };
 
 #if defined( __GNUC__ ) && !defined( LIBFSEXT_DLL_IMPORT )
 
@@ -272,6 +280,597 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsext_group_descriptor_read_data function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_group_descriptor_read_data(
+     void )
+{
+	libcerror_error_t *error                      = NULL;
+	libfsext_group_descriptor_t *group_descriptor = NULL;
+	libfsext_io_handle_t *io_handle               = NULL;
+	int result                                    = 0;
+
+	/* Initialize test
+	 */
+	result = libfsext_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "io_handle",
+	 io_handle );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_group_descriptor_initialize(
+	          &group_descriptor,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "group_descriptor",
+	 group_descriptor );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases: ext2 (32 bytes)
+	 */
+	io_handle->format_version = 2;
+
+	result = libfsext_group_descriptor_read_data(
+	          group_descriptor,
+	          io_handle,
+	          fsext_test_group_descriptor_data1,
+	          32,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	FSEXT_TEST_ASSERT_EQUAL_UINT64(
+	 "group_descriptor->block_bitmap_block_number",
+	 group_descriptor->block_bitmap_block_number,
+	 (uint64_t) 3 );
+
+	FSEXT_TEST_ASSERT_EQUAL_UINT64(
+	 "group_descriptor->inode_bitmap_block_number",
+	 group_descriptor->inode_bitmap_block_number,
+	 (uint64_t) 4 );
+
+	FSEXT_TEST_ASSERT_EQUAL_UINT64(
+	 "group_descriptor->inode_table_block_number",
+	 group_descriptor->inode_table_block_number,
+	 (uint64_t) 5 );
+
+	/* Test regular cases: ext4 (32 bytes)
+	 */
+	io_handle->format_version        = 4;
+	io_handle->group_descriptor_size = 32;
+
+	result = libfsext_group_descriptor_read_data(
+	          group_descriptor,
+	          io_handle,
+	          fsext_test_group_descriptor_data1,
+	          32,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases: ext4 (64 bytes) with 64-bit support and metadata checksum
+	 */
+	io_handle->incompatible_features_flags        = LIBFSEXT_INCOMPATIBLE_FEATURES_FLAG_64BIT_SUPPORT;
+	io_handle->read_only_compatible_features_flags = LIBFSEXT_READ_ONLY_COMPATIBLE_FEATURES_FLAG_METADATA_CHECKSUM;
+	io_handle->group_descriptor_size              = 64;
+
+	result = libfsext_group_descriptor_read_data(
+	          group_descriptor,
+	          io_handle,
+	          fsext_test_group_descriptor_data1,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	FSEXT_TEST_ASSERT_EQUAL_UINT64(
+	 "group_descriptor->block_bitmap_block_number",
+	 group_descriptor->block_bitmap_block_number,
+	 (uint64_t) ( ( (uint64_t) 1 << 32 ) | 3 ) );
+
+	FSEXT_TEST_ASSERT_EQUAL_UINT64(
+	 "group_descriptor->inode_table_block_number",
+	 group_descriptor->inode_table_block_number,
+	 (uint64_t) ( ( (uint64_t) 3 << 32 ) | 5 ) );
+
+	/* Test error cases
+	 */
+	result = libfsext_group_descriptor_read_data(
+	          NULL,
+	          io_handle,
+	          fsext_test_group_descriptor_data1,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_group_descriptor_read_data(
+	          group_descriptor,
+	          NULL,
+	          fsext_test_group_descriptor_data1,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_group_descriptor_read_data(
+	          group_descriptor,
+	          io_handle,
+	          NULL,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_group_descriptor_read_data(
+	          group_descriptor,
+	          io_handle,
+	          fsext_test_group_descriptor_data1,
+	          32,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_group_descriptor_read_data(
+	          group_descriptor,
+	          io_handle,
+	          fsext_test_group_descriptor_data1,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfsext_group_descriptor_free(
+	          &group_descriptor,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "group_descriptor",
+	 group_descriptor );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "io_handle",
+	 io_handle );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( group_descriptor != NULL )
+	{
+		libfsext_group_descriptor_free(
+		 &group_descriptor,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libfsext_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsext_group_descriptor_read_file_io_handle function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_group_descriptor_read_file_io_handle(
+     void )
+{
+	libbfio_handle_t *file_io_handle              = NULL;
+	libcerror_error_t *error                      = NULL;
+	libfsext_group_descriptor_t *group_descriptor = NULL;
+	libfsext_io_handle_t *io_handle               = NULL;
+	int result                                    = 0;
+
+	/* Initialize test
+	 */
+	result = libfsext_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "io_handle",
+	 io_handle );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_group_descriptor_initialize(
+	          &group_descriptor,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "group_descriptor",
+	 group_descriptor );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = fsext_test_open_file_io_handle(
+	          &file_io_handle,
+	          fsext_test_group_descriptor_data1,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases: ext2, ext4 (32 bytes), ext4 (64 bytes)
+	 */
+	io_handle->format_version = 2;
+
+	result = libfsext_group_descriptor_read_file_io_handle(
+	          group_descriptor,
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	io_handle->format_version        = 4;
+	io_handle->group_descriptor_size = 32;
+
+	result = libfsext_group_descriptor_read_file_io_handle(
+	          group_descriptor,
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = fsext_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = fsext_test_open_file_io_handle(
+	          &file_io_handle,
+	          fsext_test_group_descriptor_data1,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	io_handle->incompatible_features_flags = LIBFSEXT_INCOMPATIBLE_FEATURES_FLAG_64BIT_SUPPORT;
+	io_handle->group_descriptor_size       = 64;
+
+	result = libfsext_group_descriptor_read_file_io_handle(
+	          group_descriptor,
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsext_group_descriptor_read_file_io_handle(
+	          NULL,
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_group_descriptor_read_file_io_handle(
+	          group_descriptor,
+	          NULL,
+	          file_io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_group_descriptor_read_file_io_handle(
+	          group_descriptor,
+	          io_handle,
+	          NULL,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test reading past EOF
+	 */
+	result = libfsext_group_descriptor_read_file_io_handle(
+	          group_descriptor,
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = fsext_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_group_descriptor_free(
+	          &group_descriptor,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "group_descriptor",
+	 group_descriptor );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "io_handle",
+	 io_handle );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( group_descriptor != NULL )
+	{
+		libfsext_group_descriptor_free(
+		 &group_descriptor,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libfsext_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSEXT_DLL_IMPORT ) */
 
 /* The main program
@@ -299,9 +898,13 @@ int main(
 	 "libfsext_group_descriptor_free",
 	 fsext_test_group_descriptor_free );
 
-	/* TODO: add tests for libfsext_group_descriptor_read_data */
+	FSEXT_TEST_RUN(
+	 "libfsext_group_descriptor_read_data",
+	 fsext_test_group_descriptor_read_data );
 
-	/* TODO: add tests for libfsext_group_descriptor_read_file_io_handle */
+	FSEXT_TEST_RUN(
+	 "libfsext_group_descriptor_read_file_io_handle",
+	 fsext_test_group_descriptor_read_file_io_handle );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSEXT_DLL_IMPORT ) */
 

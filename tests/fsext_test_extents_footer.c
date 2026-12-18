@@ -35,6 +35,9 @@
 
 #include "../libfsext/libfsext_extents_footer.h"
 
+uint8_t fsext_test_extents_footer_data1[ 4 ] = {
+	0x78, 0x56, 0x34, 0x12 };
+
 #if defined( __GNUC__ ) && !defined( LIBFSEXT_DLL_IMPORT )
 
 /* Tests the libfsext_extents_footer_initialize function
@@ -270,6 +273,167 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsext_extents_footer_read_data function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_extents_footer_read_data(
+     void )
+{
+	libcerror_error_t *error                  = NULL;
+	libfsext_extents_footer_t *extents_footer = NULL;
+	int result                                = 0;
+
+	/* Initialize test
+	 */
+	result = libfsext_extents_footer_initialize(
+	          &extents_footer,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "extents_footer",
+	 extents_footer );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libfsext_extents_footer_read_data(
+	          extents_footer,
+	          fsext_test_extents_footer_data1,
+	          4,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	FSEXT_TEST_ASSERT_EQUAL_UINT32(
+	 "extents_footer->checksum",
+	 extents_footer->checksum,
+	 (uint32_t) 0x12345678UL );
+
+	/* Test error cases
+	 */
+	result = libfsext_extents_footer_read_data(
+	          NULL,
+	          fsext_test_extents_footer_data1,
+	          4,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_extents_footer_read_data(
+	          extents_footer,
+	          NULL,
+	          4,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_extents_footer_read_data(
+	          extents_footer,
+	          fsext_test_extents_footer_data1,
+	          0,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_extents_footer_read_data(
+	          extents_footer,
+	          fsext_test_extents_footer_data1,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfsext_extents_footer_free(
+	          &extents_footer,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "extents_footer",
+	 extents_footer );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( extents_footer != NULL )
+	{
+		libfsext_extents_footer_free(
+		 &extents_footer,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSEXT_DLL_IMPORT ) */
 
 /* The main program
@@ -297,7 +461,9 @@ int main(
 	 "libfsext_extents_footer_free",
 	 fsext_test_extents_footer_free );
 
-	/* TODO: add tests for libfsext_extents_footer_read_data */
+	FSEXT_TEST_RUN(
+	 "libfsext_extents_footer_read_data",
+	 fsext_test_extents_footer_read_data );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSEXT_DLL_IMPORT ) */
 

@@ -161,7 +161,7 @@ PyObject *pyfsext_extended_attributes_new(
            int number_of_items )
 {
 	pyfsext_extended_attributes_t *sequence_object = NULL;
-	static char *function                           = "pyfsext_extended_attributes_new";
+	static char *function                          = "pyfsext_extended_attributes_new";
 
 	if( parent_object == NULL )
 	{

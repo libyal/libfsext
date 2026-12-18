@@ -35,6 +35,9 @@
 
 #include "../libfsext/libfsext_extent_index.h"
 
+uint8_t fsext_test_extent_index_data1[ 12 ] = {
+	0x01, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00 };
+
 #if defined( __GNUC__ ) && !defined( LIBFSEXT_DLL_IMPORT )
 
 /* Tests the libfsext_extent_index_initialize function
@@ -270,6 +273,172 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsext_extent_index_read_data function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_extent_index_read_data(
+     void )
+{
+	libcerror_error_t *error              = NULL;
+	libfsext_extent_index_t *extent_index = NULL;
+	int result                            = 0;
+
+	/* Initialize test
+	 */
+	result = libfsext_extent_index_initialize(
+	          &extent_index,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "extent_index",
+	 extent_index );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libfsext_extent_index_read_data(
+	          extent_index,
+	          fsext_test_extent_index_data1,
+	          12,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	FSEXT_TEST_ASSERT_EQUAL_UINT32(
+	 "extent_index->logical_block_number",
+	 extent_index->logical_block_number,
+	 (uint32_t) 1 );
+
+	FSEXT_TEST_ASSERT_EQUAL_UINT64(
+	 "extent_index->physical_block_number",
+	 extent_index->physical_block_number,
+	 (uint64_t) ( ( (uint64_t) 3 << 32 ) | 2 ) );
+
+	/* Test error cases
+	 */
+	result = libfsext_extent_index_read_data(
+	          NULL,
+	          fsext_test_extent_index_data1,
+	          12,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_extent_index_read_data(
+	          extent_index,
+	          NULL,
+	          12,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_extent_index_read_data(
+	          extent_index,
+	          fsext_test_extent_index_data1,
+	          0,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_extent_index_read_data(
+	          extent_index,
+	          fsext_test_extent_index_data1,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfsext_extent_index_free(
+	          &extent_index,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "extent_index",
+	 extent_index );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( extent_index != NULL )
+	{
+		libfsext_extent_index_free(
+		 &extent_index,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSEXT_DLL_IMPORT ) */
 
 /* The main program
@@ -297,7 +466,9 @@ int main(
 	 "libfsext_extent_index_free",
 	 fsext_test_extent_index_free );
 
-	/* TODO: add tests for libfsext_extent_index_read_data */
+	FSEXT_TEST_RUN(
+	 "libfsext_extent_index_read_data",
+	 fsext_test_extent_index_read_data );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSEXT_DLL_IMPORT ) */
 

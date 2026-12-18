@@ -92,7 +92,12 @@ int libfsext_group_descriptor_initialize(
 		 "%s: unable to clear group descriptor.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *group_descriptor );
+
+		*group_descriptor = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -402,6 +407,7 @@ int libfsext_group_descriptor_read_data(
 			 value_16bit );
 		}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		if( ( ( io_handle->incompatible_features_flags & LIBFSEXT_INCOMPATIBLE_FEATURES_FLAG_64BIT_SUPPORT ) != 0 )
 		 && ( io_handle->group_descriptor_size > 32 ) )
 		{
@@ -625,7 +631,8 @@ int libfsext_group_descriptor_read_data(
 		}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 	}
-/* TODO add support for crc16 checksum */
+	/* TODO add support for crc16 checksum
+	 */
 	if( ( io_handle->read_only_compatible_features_flags & LIBFSEXT_READ_ONLY_COMPATIBLE_FEATURES_FLAG_METADATA_CHECKSUM ) != 0 )
 	{
 		byte_stream_copy_from_uint32_little_endian(
@@ -730,13 +737,13 @@ int libfsext_group_descriptor_read_file_io_handle(
 	size_t group_descriptor_data_size = 0;
 	ssize_t read_count                = 0;
 
-	if( io_handle == NULL )
+	if( group_descriptor == NULL )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
-		 "%s: invalid IO handle.",
+		 "%s: invalid group descriptor.",
 		 function );
 
 		return( -1 );

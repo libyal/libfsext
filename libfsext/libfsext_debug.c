@@ -358,13 +358,15 @@ void libfsext_debug_print_inode_flags(
 		libcnotify_printf(
 		 "\tDo no compress (EXT2_NOCOMPR_FL)\n" );
 	}
-/* TODO add ext2 and ext3 support */
+	/* TODO add ext2 and ext3 support
+	 */
 	if( ( inode_flags & 0x00000800UL ) != 0 )
 	{
 		libcnotify_printf(
 		 "\tEncrypted file (EXT4_ENCRYPT_FL)\n" );
 	}
-/* TODO add ext2 b-tree support */
+	/* TODO add ext2 b-tree support
+	 */
 	if( ( inode_flags & 0x00001000UL ) != 0 )
 	{
 		libcnotify_printf(
@@ -853,16 +855,16 @@ int libfsext_debug_print_utf8_string_value(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libuna_utf16_string_size_from_utf8_stream(
-		  byte_stream,
-		  byte_stream_size,
-		  &string_size,
-		  error );
+	          byte_stream,
+	          byte_stream_size,
+	          &string_size,
+	          error );
 #else
 	result = libuna_utf8_string_size_from_utf8_stream(
-		  byte_stream,
-		  byte_stream_size,
-		  &string_size,
-		  error );
+	          byte_stream,
+	          byte_stream_size,
+	          &string_size,
+	          error );
 #endif
 	if( result != 1 )
 	{
@@ -902,18 +904,18 @@ int libfsext_debug_print_utf8_string_value(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libuna_utf16_string_copy_from_utf8_stream(
-		  (libuna_utf16_character_t *) string,
-		  string_size,
-		  byte_stream,
-		  byte_stream_size,
-		  error );
+	          (libuna_utf16_character_t *) string,
+	          string_size,
+	          byte_stream,
+	          byte_stream_size,
+	          error );
 #else
 	result = libuna_utf8_string_copy_from_utf8_stream(
-		  (libuna_utf8_character_t *) string,
-		  string_size,
-		  byte_stream,
-		  byte_stream_size,
-		  error );
+	          (libuna_utf8_character_t *) string,
+	          string_size,
+	          byte_stream,
+	          byte_stream_size,
+	          error );
 #endif
 	if( result != 1 )
 	{

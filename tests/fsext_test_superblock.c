@@ -780,6 +780,801 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsext_superblock_get_file_system_identifier function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_superblock_get_file_system_identifier(
+     libfsext_superblock_t *superblock )
+{
+	uint8_t uuid_data[ 16 ];
+
+	libcerror_error_t *error = NULL;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsext_superblock_get_file_system_identifier(
+	          superblock,
+	          uuid_data,
+	          16,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsext_superblock_get_file_system_identifier(
+	          NULL,
+	          uuid_data,
+	          16,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_superblock_get_file_system_identifier(
+	          superblock,
+	          NULL,
+	          16,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_superblock_get_file_system_identifier(
+	          superblock,
+	          uuid_data,
+	          0,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_superblock_get_file_system_identifier(
+	          superblock,
+	          uuid_data,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsext_superblock_get_utf8_volume_label_size function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_superblock_get_utf8_volume_label_size(
+     libfsext_superblock_t *superblock )
+{
+	libcerror_error_t *error = NULL;
+	size_t utf8_string_size  = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsext_superblock_get_utf8_volume_label_size(
+	          superblock,
+	          &utf8_string_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_EQUAL_SIZE(
+	 "utf8_string_size",
+	 utf8_string_size,
+	 (size_t) 10 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsext_superblock_get_utf8_volume_label_size(
+	          NULL,
+	          &utf8_string_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_superblock_get_utf8_volume_label_size(
+	          superblock,
+	          NULL,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsext_superblock_get_utf8_volume_label function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_superblock_get_utf8_volume_label(
+     libfsext_superblock_t *superblock )
+{
+	uint8_t utf8_string[ 64 ];
+
+	libcerror_error_t *error = NULL;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsext_superblock_get_utf8_volume_label(
+	          superblock,
+	          utf8_string,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsext_superblock_get_utf8_volume_label(
+	          NULL,
+	          utf8_string,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_superblock_get_utf8_volume_label(
+	          superblock,
+	          NULL,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_superblock_get_utf8_volume_label(
+	          superblock,
+	          utf8_string,
+	          0,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsext_superblock_get_utf16_volume_label_size function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_superblock_get_utf16_volume_label_size(
+     libfsext_superblock_t *superblock )
+{
+	libcerror_error_t *error = NULL;
+	size_t utf16_string_size = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsext_superblock_get_utf16_volume_label_size(
+	          superblock,
+	          &utf16_string_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_EQUAL_SIZE(
+	 "utf16_string_size",
+	 utf16_string_size,
+	 (size_t) 10 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsext_superblock_get_utf16_volume_label_size(
+	          NULL,
+	          &utf16_string_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_superblock_get_utf16_volume_label_size(
+	          superblock,
+	          NULL,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsext_superblock_get_utf16_volume_label function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_superblock_get_utf16_volume_label(
+     libfsext_superblock_t *superblock )
+{
+	uint16_t utf16_string[ 64 ];
+
+	libcerror_error_t *error = NULL;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsext_superblock_get_utf16_volume_label(
+	          superblock,
+	          utf16_string,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsext_superblock_get_utf16_volume_label(
+	          NULL,
+	          utf16_string,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_superblock_get_utf16_volume_label(
+	          superblock,
+	          NULL,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_superblock_get_utf16_volume_label(
+	          superblock,
+	          utf16_string,
+	          0,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsext_superblock_get_utf8_last_mount_path_size function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_superblock_get_utf8_last_mount_path_size(
+     libfsext_superblock_t *superblock )
+{
+	libcerror_error_t *error = NULL;
+	size_t utf8_string_size  = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsext_superblock_get_utf8_last_mount_path_size(
+	          superblock,
+	          &utf8_string_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsext_superblock_get_utf8_last_mount_path_size(
+	          NULL,
+	          &utf8_string_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_superblock_get_utf8_last_mount_path_size(
+	          superblock,
+	          NULL,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsext_superblock_get_utf8_last_mount_path function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_superblock_get_utf8_last_mount_path(
+     libfsext_superblock_t *superblock )
+{
+	uint8_t utf8_string[ 64 ];
+
+	libcerror_error_t *error = NULL;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsext_superblock_get_utf8_last_mount_path(
+	          superblock,
+	          utf8_string,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsext_superblock_get_utf8_last_mount_path(
+	          NULL,
+	          utf8_string,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_superblock_get_utf8_last_mount_path(
+	          superblock,
+	          NULL,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_superblock_get_utf8_last_mount_path(
+	          superblock,
+	          utf8_string,
+	          0,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsext_superblock_get_utf16_last_mount_path_size function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_superblock_get_utf16_last_mount_path_size(
+     libfsext_superblock_t *superblock )
+{
+	libcerror_error_t *error = NULL;
+	size_t utf16_string_size = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsext_superblock_get_utf16_last_mount_path_size(
+	          superblock,
+	          &utf16_string_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsext_superblock_get_utf16_last_mount_path_size(
+	          NULL,
+	          &utf16_string_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_superblock_get_utf16_last_mount_path_size(
+	          superblock,
+	          NULL,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsext_superblock_get_utf16_last_mount_path function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_superblock_get_utf16_last_mount_path(
+     libfsext_superblock_t *superblock )
+{
+	uint16_t utf16_string[ 64 ];
+
+	libcerror_error_t *error = NULL;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsext_superblock_get_utf16_last_mount_path(
+	          superblock,
+	          utf16_string,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsext_superblock_get_utf16_last_mount_path(
+	          NULL,
+	          utf16_string,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_superblock_get_utf16_last_mount_path(
+	          superblock,
+	          NULL,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_superblock_get_utf16_last_mount_path(
+	          superblock,
+	          utf16_string,
+	          0,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSEXT_DLL_IMPORT ) */
 
 /* The main program
@@ -859,21 +1654,50 @@ int main(
 
 	/* Run tests
 	 */
-	/* TODO: add tests for libfsext_superblock_get_utf8_volume_label_size */
+	FSEXT_TEST_RUN_WITH_ARGS(
+	 "libfsext_superblock_get_file_system_identifier",
+	 fsext_test_superblock_get_file_system_identifier,
+	 superblock );
 
-	/* TODO: add tests for libfsext_superblock_get_utf8_volume_label */
+	FSEXT_TEST_RUN_WITH_ARGS(
+	 "libfsext_superblock_get_utf8_volume_label_size",
+	 fsext_test_superblock_get_utf8_volume_label_size,
+	 superblock );
 
-	/* TODO: add tests for libfsext_superblock_get_utf16_volume_label_size */
+	FSEXT_TEST_RUN_WITH_ARGS(
+	 "libfsext_superblock_get_utf8_volume_label",
+	 fsext_test_superblock_get_utf8_volume_label,
+	 superblock );
 
-	/* TODO: add tests for libfsext_superblock_get_utf16_volume_label */
+	FSEXT_TEST_RUN_WITH_ARGS(
+	 "libfsext_superblock_get_utf16_volume_label_size",
+	 fsext_test_superblock_get_utf16_volume_label_size,
+	 superblock );
 
-	/* TODO: add tests for libfsext_superblock_get_utf8_last_mount_path_size */
+	FSEXT_TEST_RUN_WITH_ARGS(
+	 "libfsext_superblock_get_utf16_volume_label",
+	 fsext_test_superblock_get_utf16_volume_label,
+	 superblock );
 
-	/* TODO: add tests for libfsext_superblock_get_utf8_last_mount_path */
+	FSEXT_TEST_RUN_WITH_ARGS(
+	 "libfsext_superblock_get_utf8_last_mount_path_size",
+	 fsext_test_superblock_get_utf8_last_mount_path_size,
+	 superblock );
 
-	/* TODO: add tests for libfsext_superblock_get_utf16_last_mount_path_size */
+	FSEXT_TEST_RUN_WITH_ARGS(
+	 "libfsext_superblock_get_utf8_last_mount_path",
+	 fsext_test_superblock_get_utf8_last_mount_path,
+	 superblock );
 
-	/* TODO: add tests for libfsext_superblock_get_utf16_last_mount_path */
+	FSEXT_TEST_RUN_WITH_ARGS(
+	 "libfsext_superblock_get_utf16_last_mount_path_size",
+	 fsext_test_superblock_get_utf16_last_mount_path_size,
+	 superblock );
+
+	FSEXT_TEST_RUN_WITH_ARGS(
+	 "libfsext_superblock_get_utf16_last_mount_path",
+	 fsext_test_superblock_get_utf16_last_mount_path,
+	 superblock );
 
 	/* Clean up
 	 */

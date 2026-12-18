@@ -73,9 +73,9 @@ uint8_t fsext_test_attributes_block_data3[ 4096 ];
 int fsext_test_attributes_block_read_header_data(
      void )
 {
-	libcerror_error_t *error    = NULL;
+	libcerror_error_t *error        = NULL;
 	libfsext_io_handle_t *io_handle = NULL;
-	int result                   = 0;
+	int result                      = 0;
 
 #if defined( HAVE_FSEXT_TEST_MEMORY )
 	int number_of_malloc_fail_tests = 0;
@@ -392,10 +392,10 @@ int fsext_test_attributes_block_read_entries_data(
 	int result                            = 0;
 
 #if defined( HAVE_FSEXT_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 3;
-	int number_of_memcpy_fail_tests = 1;
-	int number_of_memset_fail_tests = 1;
-	int test_number                 = 0;
+	int number_of_malloc_fail_tests       = 3;
+	int number_of_memcpy_fail_tests       = 1;
+	int number_of_memset_fail_tests       = 1;
+	int test_number                       = 0;
 #endif
 
 	/* Setup
@@ -765,8 +765,8 @@ int fsext_test_attributes_block_read_file_io_handle(
 	int result                            = 0;
 
 #if defined( HAVE_FSEXT_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 3;
-	int test_number                 = 0;
+	int number_of_malloc_fail_tests       = 3;
+	int test_number                       = 0;
 #endif
 
 	/* Setup

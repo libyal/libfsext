@@ -250,7 +250,7 @@ int fsext_test_block_data_handle_read_segment_data(
 	 */
 	read_count = libfsext_block_data_handle_read_segment_data(
 	              NULL,
-		      NULL,
+	              NULL,
 	              0,
 	              0,
 	              segment_data,
@@ -273,7 +273,7 @@ int fsext_test_block_data_handle_read_segment_data(
 
 	read_count = libfsext_block_data_handle_read_segment_data(
 	              NULL,
-		      file_io_handle,
+	              file_io_handle,
 	              -1,
 	              0,
 	              segment_data,
@@ -296,7 +296,7 @@ int fsext_test_block_data_handle_read_segment_data(
 
 	read_count = libfsext_block_data_handle_read_segment_data(
 	              NULL,
-		      file_io_handle,
+	              file_io_handle,
 	              0,
 	              0,
 	              NULL,
@@ -319,7 +319,7 @@ int fsext_test_block_data_handle_read_segment_data(
 
 	read_count = libfsext_block_data_handle_read_segment_data(
 	              NULL,
-		      file_io_handle,
+	              file_io_handle,
 	              0,
 	              0,
 	              segment_data,
@@ -348,7 +348,7 @@ int fsext_test_block_data_handle_read_segment_data(
 
 	read_count = libfsext_block_data_handle_read_segment_data(
 	              NULL,
-		      file_io_handle,
+	              file_io_handle,
 	              0,
 	              0,
 	              segment_data,
@@ -578,6 +578,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSEXT_DLL_IMPORT ) */
+#endif
 }
 

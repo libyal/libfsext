@@ -114,7 +114,12 @@ int libfsext_buffer_data_handle_initialize(
 		 "%s: unable to clear data handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *data_handle );
+
+		*data_handle = NULL;
+
+		return( -1 );
 	}
 	( *data_handle )->size      = size;
 	( *data_handle )->data      = data;
@@ -174,7 +179,7 @@ ssize_t libfsext_buffer_data_handle_read_segment_data(
          int segment_file_index LIBFSEXT_ATTRIBUTE_UNUSED,
          uint8_t *segment_data,
          size_t segment_data_size,
-         uint32_t segment_flags,
+         uint32_t segment_flags LIBFSEXT_ATTRIBUTE_UNUSED,
          uint8_t read_flags LIBFSEXT_ATTRIBUTE_UNUSED,
          libcerror_error_t **error )
 {

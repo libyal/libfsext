@@ -289,6 +289,7 @@ fsext_test_directory_entry_SOURCES = \
 	fsext_test_directory_entry.c \
 	fsext_test_libcerror.h \
 	fsext_test_libfsext.h \
+	fsext_test_libuna.h \
 	fsext_test_macros.h \
 	fsext_test_memory.c fsext_test_memory.h \
 	fsext_test_unused.h
@@ -308,13 +309,25 @@ fsext_test_error_LDADD = \
 
 fsext_test_extended_attribute_SOURCES = \
 	fsext_test_extended_attribute.c \
+	fsext_test_functions.c fsext_test_functions.h \
+	fsext_test_libbfio.h \
 	fsext_test_libcerror.h \
+	fsext_test_libclocale.h \
 	fsext_test_libfsext.h \
+	fsext_test_libuna.h \
 	fsext_test_macros.h \
 	fsext_test_memory.c fsext_test_memory.h \
 	fsext_test_unused.h
 
 fsext_test_extended_attribute_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfsext/libfsext.la \
 	@LIBCERROR_LIBADD@
 
@@ -390,20 +403,32 @@ fsext_test_extents_header_LDADD = \
 
 fsext_test_file_entry_SOURCES = \
 	fsext_test_file_entry.c \
+	fsext_test_functions.c fsext_test_functions.h \
+	fsext_test_libbfio.h \
 	fsext_test_libcerror.h \
+	fsext_test_libclocale.h \
 	fsext_test_libfsext.h \
+	fsext_test_libuna.h \
 	fsext_test_macros.h \
 	fsext_test_memory.c fsext_test_memory.h \
 	fsext_test_unused.h
 
 fsext_test_file_entry_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfsext/libfsext.la \
 	@LIBCERROR_LIBADD@
 
 fsext_test_group_descriptor_SOURCES = \
 	fsext_test_functions.c fsext_test_functions.h \
-	fsext_test_libbfio.h \
 	fsext_test_group_descriptor.c \
+	fsext_test_libbfio.h \
 	fsext_test_libcerror.h \
 	fsext_test_libclocale.h \
 	fsext_test_libfsext.h \
@@ -425,26 +450,54 @@ fsext_test_group_descriptor_LDADD = \
 	@LIBCERROR_LIBADD@
 
 fsext_test_inode_SOURCES = \
+	fsext_test_functions.c fsext_test_functions.h \
 	fsext_test_inode.c \
+	fsext_test_libbfio.h \
 	fsext_test_libcerror.h \
+	fsext_test_libclocale.h \
+	fsext_test_libfcache.h \
+	fsext_test_libfdata.h \
 	fsext_test_libfsext.h \
+	fsext_test_libuna.h \
 	fsext_test_macros.h \
 	fsext_test_memory.c fsext_test_memory.h \
 	fsext_test_unused.h
 
 fsext_test_inode_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfsext/libfsext.la \
 	@LIBCERROR_LIBADD@
 
 fsext_test_inode_table_SOURCES = \
+	fsext_test_functions.c fsext_test_functions.h \
 	fsext_test_inode_table.c \
+	fsext_test_libbfio.h \
 	fsext_test_libcerror.h \
+	fsext_test_libclocale.h \
 	fsext_test_libfsext.h \
+	fsext_test_libuna.h \
 	fsext_test_macros.h \
 	fsext_test_memory.c fsext_test_memory.h \
 	fsext_test_unused.h
 
 fsext_test_inode_table_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfsext/libfsext.la \
 	@LIBCERROR_LIBADD@
 

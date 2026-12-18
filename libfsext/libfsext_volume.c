@@ -29,8 +29,8 @@
 #include "libfsext_checksum.h"
 #include "libfsext_debug.h"
 #include "libfsext_definitions.h"
-#include "libfsext_group_descriptor.h"
 #include "libfsext_file_entry.h"
+#include "libfsext_group_descriptor.h"
 #include "libfsext_inode_table.h"
 #include "libfsext_io_handle.h"
 #include "libfsext_libcdata.h"
@@ -802,7 +802,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 	}
 	return( -1 );
 }
@@ -877,7 +877,8 @@ int libfsext_volume_close(
 			}
 		}
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( internal_volume->file_io_handle_opened_in_library != 0 )
 	{
 		if( libbfio_handle_close(
@@ -1335,7 +1336,8 @@ int libfsext_internal_volume_read_block_groups(
 				 */
 				else if( result == 1 )
 				{
-/* TODO compare superblocks */
+					/* TODO compare superblocks
+					 */
 				}
 				if( libfsext_superblock_free(
 				     &superblock,
@@ -1492,7 +1494,8 @@ int libfsext_internal_volume_read_block_groups(
 				}
 				else
 				{
-/* TODO compare group descriptors */
+					/* TODO compare group descriptors
+					 */
 					if( libfsext_group_descriptor_free(
 					     &group_descriptor,
 					     error ) != 1 )
@@ -1515,7 +1518,8 @@ int libfsext_internal_volume_read_block_groups(
 			}
 		}
 #if defined( TODO )
-/* TODO get group descriptor of block group */
+		/* TODO get group descriptor of block group
+		 */
 
 		block_bitmap_offset  = group_descriptor->block_bitmap_block_number * internal_volume->io_handle->block_size;
 		inode_bitmap_offset  = group_descriptor->inode_bitmap_block_number * internal_volume->io_handle->block_size;
@@ -1630,6 +1634,7 @@ int libfsext_internal_volume_read_block_groups(
 			goto on_error;
 		}
 #endif /* defined( TODO ) */
+
 		block_group_offset += block_group_size;
 
 		block_group_number++;
@@ -1886,7 +1891,7 @@ int libfsext_volume_get_identifier(
 
 		return( -1 );
 	}
-#if defined( HAVE_LIBFSAPFS_MULTI_THREAD_SUPPORT )
+#if defined( HAVE_LIBFSEXT_MULTI_THREAD_SUPPORT )
 	if( libcthreads_read_write_lock_grab_for_read(
 	     internal_volume->read_write_lock,
 	     error ) != 1 )
@@ -1916,7 +1921,7 @@ int libfsext_volume_get_identifier(
 
 		result = -1;
 	}
-#if defined( HAVE_LIBFSAPFS_MULTI_THREAD_SUPPORT )
+#if defined( HAVE_LIBFSEXT_MULTI_THREAD_SUPPORT )
 	if( libcthreads_read_write_lock_release_for_read(
 	     internal_volume->read_write_lock,
 	     error ) != 1 )
@@ -2846,7 +2851,7 @@ int libfsext_volume_get_last_written_time(
      libcerror_error_t **error )
 {
 	libfsext_internal_volume_t *internal_volume = NULL;
-	static char *function                       = "libfsext_volume_get_last_mount_time";
+	static char *function                       = "libfsext_volume_get_last_written_time";
 
 	if( volume == NULL )
 	{
@@ -3547,143 +3552,146 @@ int libfsext_internal_volume_get_file_entry_by_utf8_path(
 	{
 		result = 1;
 	}
-	else while( utf8_string_index < utf8_string_length )
+	else
 	{
-		if( directory != NULL )
+		while( utf8_string_index < utf8_string_length )
 		{
-			if( libfsext_directory_free(
+			if( directory != NULL )
+			{
+				if( libfsext_directory_free(
+				     &directory,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+					 "%s: unable to free directory.",
+					 function );
+
+					goto on_error;
+				}
+			}
+			if( libfsext_directory_initialize(
 			     &directory,
 			     error ) != 1 )
 			{
 				libcerror_error_set(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-				 "%s: unable to free directory.",
+				 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+				 "%s: unable to create directory.",
 				 function );
 
 				goto on_error;
 			}
-		}
-		if( libfsext_directory_initialize(
-		     &directory,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-			 "%s: unable to create directory.",
-			 function );
+			if( libfsext_directory_read_file_io_handle(
+			     directory,
+			     internal_volume->io_handle,
+			     internal_volume->file_io_handle,
+			     inode,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_IO,
+				 LIBCERROR_IO_ERROR_READ_FAILED,
+				 "%s: unable to read directory from inode: %" PRIu32 ".",
+				 function,
+				 inode_number );
 
-			goto on_error;
-		}
-		if( libfsext_directory_read_file_io_handle(
-		     directory,
-		     internal_volume->io_handle,
-		     internal_volume->file_io_handle,
-		     inode,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_IO,
-			 LIBCERROR_IO_ERROR_READ_FAILED,
-			 "%s: unable to read directory from inode: %" PRIu32 ".",
-			 function,
-			 inode_number );
+				goto on_error;
+			}
+			utf8_string_segment        = &( utf8_string[ utf8_string_index ] );
+			utf8_string_segment_length = utf8_string_index;
 
-			goto on_error;
-		}
-		utf8_string_segment        = &( utf8_string[ utf8_string_index ] );
-		utf8_string_segment_length = utf8_string_index;
+			while( utf8_string_index < utf8_string_length )
+			{
+				if( libuna_unicode_character_copy_from_utf8(
+				     &unicode_character,
+				     utf8_string,
+				     utf8_string_length,
+				     &utf8_string_index,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
+					 "%s: unable to copy UTF-8 string to Unicode character.",
+					 function );
 
-		while( utf8_string_index < utf8_string_length )
-		{
-			if( libuna_unicode_character_copy_from_utf8(
-			     &unicode_character,
-			     utf8_string,
-			     utf8_string_length,
-			     &utf8_string_index,
+					goto on_error;
+				}
+				if( ( unicode_character == (libuna_unicode_character_t) LIBFSEXT_SEPARATOR )
+				 || ( unicode_character == 0 ) )
+				{
+					utf8_string_segment_length += 1;
+
+					break;
+				}
+			}
+			utf8_string_segment_length = utf8_string_index - utf8_string_segment_length;
+
+			if( utf8_string_segment_length == 0 )
+			{
+				result = 0;
+			}
+			else
+			{
+				result = libfsext_directory_get_entry_by_utf8_name(
+				          directory,
+				          utf8_string_segment,
+				          utf8_string_segment_length,
+				          &directory_entry,
+				          error );
+			}
+			if( result == -1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve directory entry by UTF-8 name.",
+				 function );
+
+				goto on_error;
+			}
+			else if( result == 0 )
+			{
+				break;
+			}
+			if( libfsext_directory_entry_get_inode_number(
+			     directory_entry,
+			     &inode_number,
 			     error ) != 1 )
 			{
 				libcerror_error_set(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
-				 "%s: unable to copy UTF-8 string to Unicode character.",
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve inode number from directory entry.",
 				 function );
 
 				goto on_error;
 			}
-			if( ( unicode_character == (libuna_unicode_character_t) LIBFSEXT_SEPARATOR )
-			 || ( unicode_character == 0 ) )
+			if( libfsext_inode_table_get_inode_by_number(
+			     internal_volume->inode_table,
+			     internal_volume->file_io_handle,
+			     inode_number,
+			     &inode,
+			     error ) != 1 )
 			{
-				utf8_string_segment_length += 1;
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve inode: %" PRIu32 ".",
+				 function,
+				 inode_number );
 
-				break;
+				goto on_error;
 			}
-		}
-		utf8_string_segment_length = utf8_string_index - utf8_string_segment_length;
-
-		if( utf8_string_segment_length == 0 )
-		{
-			result = 0;
-		}
-		else
-		{
-			result = libfsext_directory_get_entry_by_utf8_name(
-			          directory,
-			          utf8_string_segment,
-			          utf8_string_segment_length,
-			          &directory_entry,
-			          error );
-		}
-		if( result == -1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve directory entry by UTF-8 name.",
-			 function );
-
-			goto on_error;
-		}
-		else if( result == 0 )
-		{
-			break;
-		}
-		if( libfsext_directory_entry_get_inode_number(
-		     directory_entry,
-		     &inode_number,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve inode number from directory entry.",
-			 function );
-
-			goto on_error;
-		}
-		if( libfsext_inode_table_get_inode_by_number(
-		     internal_volume->inode_table,
-		     internal_volume->file_io_handle,
-		     inode_number,
-		     &inode,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve inode: %" PRIu32 ".",
-			 function,
-			 inode_number );
-
-			goto on_error;
 		}
 	}
 	if( result != 0 )
@@ -3996,143 +4004,146 @@ int libfsext_internal_volume_get_file_entry_by_utf16_path(
 	{
 		result = 1;
 	}
-	else while( utf16_string_index < utf16_string_length )
+	else
 	{
-		if( directory != NULL )
+		while( utf16_string_index < utf16_string_length )
 		{
-			if( libfsext_directory_free(
+			if( directory != NULL )
+			{
+				if( libfsext_directory_free(
+				     &directory,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+					 "%s: unable to free directory.",
+					 function );
+
+					goto on_error;
+				}
+			}
+			if( libfsext_directory_initialize(
 			     &directory,
 			     error ) != 1 )
 			{
 				libcerror_error_set(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-				 "%s: unable to free directory.",
+				 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+				 "%s: unable to create directory.",
 				 function );
 
 				goto on_error;
 			}
-		}
-		if( libfsext_directory_initialize(
-		     &directory,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-			 "%s: unable to create directory.",
-			 function );
+			if( libfsext_directory_read_file_io_handle(
+			     directory,
+			     internal_volume->io_handle,
+			     internal_volume->file_io_handle,
+			     inode,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_IO,
+				 LIBCERROR_IO_ERROR_READ_FAILED,
+				 "%s: unable to read directory from inode: %" PRIu32 ".",
+				 function,
+				 inode_number );
 
-			goto on_error;
-		}
-		if( libfsext_directory_read_file_io_handle(
-		     directory,
-		     internal_volume->io_handle,
-		     internal_volume->file_io_handle,
-		     inode,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_IO,
-			 LIBCERROR_IO_ERROR_READ_FAILED,
-			 "%s: unable to read directory from inode: %" PRIu32 ".",
-			 function,
-			 inode_number );
+				goto on_error;
+			}
+			utf16_string_segment        = &( utf16_string[ utf16_string_index ] );
+			utf16_string_segment_length = utf16_string_index;
 
-			goto on_error;
-		}
-		utf16_string_segment        = &( utf16_string[ utf16_string_index ] );
-		utf16_string_segment_length = utf16_string_index;
+			while( utf16_string_index < utf16_string_length )
+			{
+				if( libuna_unicode_character_copy_from_utf16(
+				     &unicode_character,
+				     utf16_string,
+				     utf16_string_length,
+				     &utf16_string_index,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
+					 "%s: unable to copy UTF-16 string to Unicode character.",
+					 function );
 
-		while( utf16_string_index < utf16_string_length )
-		{
-			if( libuna_unicode_character_copy_from_utf16(
-			     &unicode_character,
-			     utf16_string,
-			     utf16_string_length,
-			     &utf16_string_index,
+					goto on_error;
+				}
+				if( ( unicode_character == (libuna_unicode_character_t) LIBFSEXT_SEPARATOR )
+				 || ( unicode_character == 0 ) )
+				{
+					utf16_string_segment_length += 1;
+
+					break;
+				}
+			}
+			utf16_string_segment_length = utf16_string_index - utf16_string_segment_length;
+
+			if( utf16_string_segment_length == 0 )
+			{
+				result = 0;
+			}
+			else
+			{
+				result = libfsext_directory_get_entry_by_utf16_name(
+				          directory,
+				          utf16_string_segment,
+				          utf16_string_segment_length,
+				          &directory_entry,
+				          error );
+			}
+			if( result == -1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve directory entry by UTF-16 name.",
+				 function );
+
+				goto on_error;
+			}
+			else if( result == 0 )
+			{
+				break;
+			}
+			if( libfsext_directory_entry_get_inode_number(
+			     directory_entry,
+			     &inode_number,
 			     error ) != 1 )
 			{
 				libcerror_error_set(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
-				 "%s: unable to copy UTF-16 string to Unicode character.",
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve inode number from directory entry.",
 				 function );
 
 				goto on_error;
 			}
-			if( ( unicode_character == (libuna_unicode_character_t) LIBFSEXT_SEPARATOR )
-			 || ( unicode_character == 0 ) )
+			if( libfsext_inode_table_get_inode_by_number(
+			     internal_volume->inode_table,
+			     internal_volume->file_io_handle,
+			     inode_number,
+			     &inode,
+			     error ) != 1 )
 			{
-				utf16_string_segment_length += 1;
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve inode: %" PRIu32 ".",
+				 function,
+				 inode_number );
 
-				break;
+				goto on_error;
 			}
-		}
-		utf16_string_segment_length = utf16_string_index - utf16_string_segment_length;
-
-		if( utf16_string_segment_length == 0 )
-		{
-			result = 0;
-		}
-		else
-		{
-			result = libfsext_directory_get_entry_by_utf16_name(
-			          directory,
-			          utf16_string_segment,
-			          utf16_string_segment_length,
-			          &directory_entry,
-			          error );
-		}
-		if( result == -1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve directory entry by UTF-16 name.",
-			 function );
-
-			goto on_error;
-		}
-		else if( result == 0 )
-		{
-			break;
-		}
-		if( libfsext_directory_entry_get_inode_number(
-		     directory_entry,
-		     &inode_number,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve inode number from directory entry.",
-			 function );
-
-			goto on_error;
-		}
-		if( libfsext_inode_table_get_inode_by_number(
-		     internal_volume->inode_table,
-		     internal_volume->file_io_handle,
-		     inode_number,
-		     &inode,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve inode: %" PRIu32 ".",
-			 function,
-			 inode_number );
-
-			goto on_error;
 		}
 	}
 	if( result != 0 )

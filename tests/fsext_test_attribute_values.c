@@ -281,9 +281,9 @@ on_error:
 int fsext_test_attribute_values_read_data(
      void )
 {
-	libcerror_error_t *error                    = NULL;
+	libcerror_error_t *error                      = NULL;
 	libfsext_attribute_values_t *attribute_values = NULL;
-	int result                                  = 0;
+	int result                                    = 0;
 
 	/* Initialize test
 	 */
@@ -479,10 +479,10 @@ int fsapfs_test_attribute_values_compare_name_with_utf8_string(
 	 &error );
 
 	result = libfsext_attribute_values_compare_name_with_utf8_string(
-		  attribute_values,
-		  NULL,
+	          attribute_values,
+	          NULL,
 	          13,
-		  &error );
+	          &error );
 
 	FSEXT_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -553,9 +553,9 @@ int fsext_test_attribute_values_get_utf8_name_size(
 	 &error );
 
 	result = libfsext_attribute_values_get_utf8_name_size(
-		  attribute_values,
-		  NULL,
-		  &error );
+	          attribute_values,
+	          NULL,
+	          &error );
 
 	FSEXT_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -741,10 +741,10 @@ int fsapfs_test_attribute_values_compare_name_with_utf16_string(
 	 &error );
 
 	result = libfsext_attribute_values_compare_name_with_utf16_string(
-		  attribute_values,
-		  NULL,
+	          attribute_values,
+	          NULL,
 	          13,
-		  &error );
+	          &error );
 
 	FSEXT_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -815,9 +815,9 @@ int fsext_test_attribute_values_get_utf16_name_size(
 	 &error );
 
 	result = libfsext_attribute_values_get_utf16_name_size(
-		  attribute_values,
-		  NULL,
-		  &error );
+	          attribute_values,
+	          NULL,
+	          &error );
 
 	FSEXT_TEST_ASSERT_EQUAL_INT(
 	 "result",

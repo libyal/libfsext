@@ -95,6 +95,17 @@ int libfsext_inode_table_initialize(
 
 		return( -1 );
 	}
+	if( io_handle == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid IO handle.",
+		 function );
+
+		return( -1 );
+	}
 	if( superblock == NULL )
 	{
 		libcerror_error_set(
@@ -143,7 +154,12 @@ int libfsext_inode_table_initialize(
 		 "%s: unable to clear inode table.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *inode_table );
+
+		*inode_table = NULL;
+
+		return( -1 );
 	}
 	if( inode_size != 0 )
 	{

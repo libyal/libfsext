@@ -24,12 +24,12 @@
 
 #include "libfsext_block.h"
 #include "libfsext_block_vector.h"
+#include "libfsext_definitions.h"
 #include "libfsext_extent.h"
 #include "libfsext_inode.h"
-#include "libfsext_definitions.h"
 #include "libfsext_io_handle.h"
-#include "libfsext_libcerror.h"
 #include "libfsext_libbfio.h"
+#include "libfsext_libcerror.h"
 #include "libfsext_libfdata.h"
 #include "libfsext_unused.h"
 
