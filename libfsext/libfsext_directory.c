@@ -39,6 +39,8 @@
 #include "libfsext_libfdata.h"
 #include "libfsext_libuna.h"
 
+#include "fsext_directory_entry.h"
+
 /* Creates a directory
  * Make sure the value directory is referencing, is set to NULL
  * Returns 1 if successful or -1 on error
@@ -176,6 +178,126 @@ int libfsext_directory_free(
 	return( result );
 }
 
+/* Checks if the directory entry data needs to be read when looking up a name
+ * Unsupported directory entry data is considered to need reading, so that reading it sets the error
+ * Returns 1 if the directory entry needs to be read, 0 if it can be skipped or -1 on error
+ */
+int libfsext_directory_check_entry_data(
+     libfsext_directory_t *directory,
+     const uint8_t *data,
+     size_t data_size,
+     uint16_t *entry_size,
+     libcerror_error_t **error )
+{
+	static char *function    = "libfsext_directory_check_entry_data";
+	uint32_t inode_number    = 0;
+	uint16_t safe_entry_size = 0;
+	uint8_t name_size        = 0;
+	int result               = 0;
+
+	if( directory == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid directory.",
+		 function );
+
+		return( -1 );
+	}
+	if( data == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid data.",
+		 function );
+
+		return( -1 );
+	}
+	if( entry_size == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid entry size.",
+		 function );
+
+		return( -1 );
+	}
+	if( ( directory->utf8_lookup_name == NULL )
+	 && ( directory->utf16_lookup_name == NULL ) )
+	{
+		return( 1 );
+	}
+	if( data_size < sizeof( fsext_directory_entry_t ) )
+	{
+		return( 1 );
+	}
+	byte_stream_copy_to_uint32_little_endian(
+	 ( (fsext_directory_entry_t *) data )->inode_number,
+	 inode_number );
+
+	byte_stream_copy_to_uint16_little_endian(
+	 ( (fsext_directory_entry_t *) data )->size,
+	 safe_entry_size );
+
+	name_size = ( (fsext_directory_entry_t *) data )->name_size;
+
+	if( ( safe_entry_size < sizeof( fsext_directory_entry_t ) )
+	 || ( safe_entry_size > data_size )
+	 || ( name_size > ( safe_entry_size - sizeof( fsext_directory_entry_t ) ) ) )
+	{
+		return( 1 );
+	}
+	*entry_size = safe_entry_size;
+
+	if( ( inode_number == 0 )
+	 || ( name_size == 0 ) )
+	{
+		return( 0 );
+	}
+	data = &( data[ sizeof( fsext_directory_entry_t ) ] );
+
+	if( directory->utf8_lookup_name != NULL )
+	{
+		result = libuna_utf8_string_compare_with_utf8_stream(
+		          directory->utf8_lookup_name,
+		          directory->lookup_name_length,
+		          data,
+		          (size_t) name_size,
+		          error );
+	}
+	else
+	{
+		result = libuna_utf16_string_compare_with_utf8_stream(
+		          directory->utf16_lookup_name,
+		          directory->lookup_name_length,
+		          data,
+		          (size_t) name_size,
+		          error );
+	}
+	if( result == -1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GENERIC,
+		 "%s: unable to compare lookup name with directory entry name.",
+		 function );
+
+		return( -1 );
+	}
+	else if( result != LIBUNA_COMPARE_EQUAL )
+	{
+		return( 0 );
+	}
+	return( 1 );
+}
+
 /* Reads the directory entries from block data
  * Returns 1 if successful or -1 on error
  */
@@ -190,7 +312,9 @@ int libfsext_directory_read_block_data(
 	static char *function                       = "libfsext_directory_read_block_data";
 	size_t data_offset                          = 0;
 	uint32_t safe_directory_entry_index         = 0;
+	uint16_t entry_size                         = 0;
 	int entry_index                             = 0;
+	int result                                  = 0;
 
 	if( directory == NULL )
 	{
@@ -250,6 +374,33 @@ int libfsext_directory_read_block_data(
 			 data_offset );
 		}
 #endif
+		result = libfsext_directory_check_entry_data(
+		          directory,
+		          &( data[ data_offset ] ),
+		          data_size - data_offset,
+		          &entry_size,
+		          error );
+
+		if( result == -1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GENERIC,
+			 "%s: unable to check directory entry: %" PRIu32 " data.",
+			 function,
+			 safe_directory_entry_index );
+
+			goto on_error;
+		}
+		else if( result == 0 )
+		{
+			data_offset += entry_size;
+
+			safe_directory_entry_index++;
+
+			continue;
+		}
 		if( libfsext_directory_entry_initialize(
 		     &directory_entry,
 		     error ) != 1 )
@@ -345,6 +496,12 @@ int libfsext_directory_read_block_data(
 				goto on_error;
 			}
 			directory_entry = NULL;
+
+			if( ( directory->utf8_lookup_name != NULL )
+			 || ( directory->utf16_lookup_name != NULL ) )
+			{
+				break;
+			}
 		}
 		safe_directory_entry_index++;
 	}
@@ -573,6 +730,7 @@ int libfsext_directory_read_file_io_handle(
 	uint32_t directory_entry_index  = 0;
 	int block_index                 = 0;
 	int number_of_blocks            = 0;
+	int number_of_entries           = 0;
 
 	if( directory == NULL )
 	{
@@ -743,6 +901,28 @@ int libfsext_directory_read_file_io_handle(
 				 block_index );
 
 				goto on_error;
+			}
+			if( ( directory->utf8_lookup_name != NULL )
+			 || ( directory->utf16_lookup_name != NULL ) )
+			{
+				if( libcdata_array_get_number_of_entries(
+				     directory->entries_array,
+				     &number_of_entries,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+					 "%s: unable to retrieve number of entries.",
+					 function );
+
+					goto on_error;
+				}
+				if( number_of_entries > 0 )
+				{
+					break;
+				}
 			}
 		}
 		if( libfcache_cache_free(
