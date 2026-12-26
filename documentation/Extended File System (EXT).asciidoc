@@ -164,7 +164,7 @@ block groups of the meta block group.
 
 === Blocks
 
-The volume is devided in blocks:
+The volume is divided in blocks:
 
 ....
 block offset = block number x block size
@@ -216,7 +216,7 @@ Contains POSIX timestamp
 | 72 | 4 | | Creator operating system +
 See section: <<creator_operating_system,Creator operating system>>
 | 76 | 4 | | Format revision +
-See section: <<format_revisision,Format revision>>
+See section: <<format_revision,Format revision>>
 | 80 | 2 | | Reserved block owner (or user) identifier (UID)
 | 82 | 2 | | Reserved block group identifier (GID)
 4+| _Dynamic inode information_ +
@@ -309,7 +309,7 @@ Contains POSIX timestamp
 | 72 | 4 | | Creator operating system +
 See section: <<creator_operating_system,Creator operating system>>
 | 76 | 4 | | Format revision +
-See section: <<format_revisision,Format revision>>
+See section: <<format_revision,Format revision>>
 | 80 | 2 | | Reserved block owner (or user) identifier (UID)
 | 82 | 2 | | Reserved block group identifier (GID)
 4+| _Dynamic inode information_ +
@@ -460,7 +460,7 @@ compatibility and equivalent flags?*
 | 4 | | Lites
 |===
 
-=== [[format_revisision]]Format revision
+=== [[format_revision]]Format revision
 
 [cols="1,1,5",options="header"]
 |===
@@ -730,7 +730,7 @@ The ext4 extents header (ext4_extent_header) is 12 bytes of size and consists of
 | 2 | 2 | | Number of extents or extent indexes descriptors
 | 4 | 2 | | Maximum number of extents or extent indexes descriptors
 | 6 | 2 | | Depth +
-Where 0 reprensents a leaf node and 1 to 5 different levels of branch nodes.
+Where 0 represents a leaf node and 1 to 5 different levels of branch nodes.
 | 8 | 4 | | Generation +
 Used by Lustre, but not standard ext4.
 |===
@@ -1032,8 +1032,8 @@ _Bitmask: 0x01c0 (S_IRWXU)_
 | 0x0100 | S_IRUSR | R-access for owner (or user)
 3+| _Other_
 | 0x0200 | S_ISTXT | Sticky bit
-| 0x0400 | S_ISGID | Set group identifer (GID) on execution
-| 0x0800 | S_ISUID | Set owner (or user) identifer (UID) on execution
+| 0x0400 | S_ISGID | Set group identifier (GID) on execution
+| 0x0800 | S_ISUID | Set owner (or user) identifier (UID) on execution
 3+| _Type of file_ +
 _Bitmask: 0xf000 (S_IFMT)_
 | 0x1000 | S_IFIFO | Named pipe (FIFO)
@@ -1435,7 +1435,7 @@ EXT2_BAD_INO	1	Allocated over bad blocks by mke2fs/e2fsck -c
 EXT2_ROOT_INO	2	The root directory of the file system
 EXT4_USR_QUOTA_INO	3	The now integrated and hidden user quota file. Previously used for ACL index?
 EXT4_GRP_QUOTA_INO	4	The now integrated and hidden group quota file. Previously used for ACL data?
-EXT2_BOOT_LOADER_INO	5	Apprently unused. Was probably intended to hide stage2 loaders, just like the fs starts padded with zeroes to allow stage1 loaders.
+EXT2_BOOT_LOADER_INO	5	Apparently unused. Was probably intended to hide stage2 loaders, just like the fs starts padded with zeroes to allow stage1 loaders.
 EXT2_UNDEL_DIR_INO	6	Apparently unused. Was supposedly meant for undeletion functionality that was never implemented.
 EXT2_RESIZE_INO	7	Used to speed up resizing, by reserving room to let the block group descriptor table grow (mke2fs resize=) option.
 EXT2_JOURNAL_INO	8	The ext3 journal (mke2fs -j)

@@ -1,9 +1,11 @@
 MSVSCPP_FILES = \
 	fsext_test_attribute_values/fsext_test_attribute_values.vcproj \
+	fsext_test_attributes_block/fsext_test_attributes_block.vcproj \
 	fsext_test_bitmap/fsext_test_bitmap.vcproj \
 	fsext_test_block/fsext_test_block.vcproj \
 	fsext_test_block_data/fsext_test_block_data.vcproj \
 	fsext_test_block_data_handle/fsext_test_block_data_handle.vcproj \
+	fsext_test_block_stream/fsext_test_block_stream.vcproj \
 	fsext_test_block_vector/fsext_test_block_vector.vcproj \
 	fsext_test_buffer_data_handle/fsext_test_buffer_data_handle.vcproj \
 	fsext_test_checksum/fsext_test_checksum.vcproj \
@@ -13,6 +15,7 @@ MSVSCPP_FILES = \
 	fsext_test_extended_attribute/fsext_test_extended_attribute.vcproj \
 	fsext_test_extent/fsext_test_extent.vcproj \
 	fsext_test_extent_index/fsext_test_extent_index.vcproj \
+	fsext_test_extents/fsext_test_extents.vcproj \
 	fsext_test_extents_footer/fsext_test_extents_footer.vcproj \
 	fsext_test_extents_header/fsext_test_extents_header.vcproj \
 	fsext_test_file_entry/fsext_test_file_entry.vcproj \

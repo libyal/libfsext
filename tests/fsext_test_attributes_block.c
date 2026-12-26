@@ -438,9 +438,18 @@ int fsext_test_attributes_block_read_entries_data(
 	          NULL );
 
 	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
 	 "number of attributes",
 	 number_of_attributes,
 	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	result = libcdata_array_empty(
 	          extended_attributes,
@@ -474,9 +483,18 @@ int fsext_test_attributes_block_read_entries_data(
 	          NULL );
 
 	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
 	 "number of attributes",
 	 number_of_attributes,
 	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	result = libcdata_array_empty(
 	          extended_attributes,
@@ -861,9 +879,18 @@ int fsext_test_attributes_block_read_file_io_handle(
 	          NULL );
 
 	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
 	 "number of attributes",
 	 number_of_attributes,
 	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	result = libfsext_attributes_block_read_file_io_handle(
 	          extended_attributes,
@@ -887,9 +914,18 @@ int fsext_test_attributes_block_read_file_io_handle(
 	          NULL );
 
 	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
 	 "number of attributes",
 	 number_of_attributes,
 	 2 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	/* Test error cases
 	 */

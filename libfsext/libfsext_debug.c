@@ -390,7 +390,7 @@ void libfsext_debug_print_inode_flags(
 	if( ( inode_flags & 0x00010000UL ) != 0 )
 	{
 		libcnotify_printf(
-		 "\tDirsync behaviour (EXT2_DIRSYNC_FL)\n" );
+		 "\tDirsync behavior (EXT2_DIRSYNC_FL)\n" );
 	}
 	if( ( inode_flags & 0x00020000UL ) != 0 )
 	{
@@ -511,12 +511,12 @@ void libfsext_debug_print_file_mode(
 	if( ( file_mode & 0x0400 ) != 0 )
 	{
 		libcnotify_printf(
-		 "\tSet group identifer (GID) on execution (S_ISGID)\n" );
+		 "\tSet group identifier (GID) on execution (S_ISGID)\n" );
 	}
 	if( ( file_mode & 0x0800 ) != 0 )
 	{
 		libcnotify_printf(
-		 "\tSet user identifer (UID) on execution (S_ISUID)\n" );
+		 "\tSet user identifier (UID) on execution (S_ISUID)\n" );
 	}
 	switch( file_mode & 0xf000 )
 	{

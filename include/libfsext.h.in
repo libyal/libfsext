@@ -457,7 +457,7 @@ int libfsext_file_entry_free(
      libfsext_file_entry_t **file_entry,
      libfsext_error_t **error );
 
-/* Determines if the file entry is emtpy
+/* Determines if the file entry is empty
  * Returns 1 if empty, 0 if not or -1 on error
  */
 LIBFSEXT_EXTERN \

@@ -72,7 +72,7 @@ struct libfsext_io_handle
 	 */
 	uint32_t metadata_checksum_seed;
 
-	/* Value to indicate if abort was signalled
+	/* Value to indicate if abort was signaled
 	 */
 	int abort;
 };

@@ -392,9 +392,18 @@ int fsext_test_extents_read_inode_data_reference(
 	          NULL );
 
 	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
 	 "number of extents",
 	 number_of_extents,
 	 2 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	result = libcdata_array_get_entry_by_index(
 	          extents_array,
@@ -785,9 +794,18 @@ int fsext_test_extents_read_data(
 	          NULL );
 
 	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
 	 "number of extents",
 	 number_of_extents,
 	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	result = libcdata_array_get_entry_by_index(
 	          extents_array,
@@ -856,9 +874,18 @@ int fsext_test_extents_read_data(
 	          NULL );
 
 	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
 	 "number of extents",
 	 number_of_extents,
 	 3 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	result = libcdata_array_get_entry_by_index(
 	          extents_array,
@@ -1310,9 +1337,18 @@ int fsext_test_extents_read_file_io_handle(
 	          NULL );
 
 	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
 	 "number of extents",
 	 number_of_extents,
 	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	result = libcdata_array_get_entry_by_index(
 	          extents_array,

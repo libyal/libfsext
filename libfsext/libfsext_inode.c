@@ -1580,7 +1580,7 @@ int libfsext_inode_read_data(
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
-			 "%s: unknown exended inode data:\n",
+			 "%s: unknown extended inode data:\n",
 			 function );
 			libcnotify_print_data(
 			 &( data[ sizeof( fsext_inode_ext4_t ) ] ),
@@ -2224,7 +2224,7 @@ int libfsext_inode_get_group_identifier(
 	return( 1 );
 }
 
-/* Retrieves the file ACL (or extended attributes) block numer
+/* Retrieves the file ACL (or extended attributes) block number
  * Returns 1 if successful or -1 on error
  */
 int libfsext_inode_get_file_acl_block_number(

@@ -728,7 +728,7 @@ struct fsext_superblock_ext4
 	 */
 	uint8_t project_quota_inode_number[ 4 ];
 
-	/* The initial metdata checksum value (or seed)
+	/* The initial metadata checksum value (or seed)
 	 * Consists of 4 bytes
 	 */
 	uint8_t metadata_checksum_seed[ 4 ];
