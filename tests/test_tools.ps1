@@ -1,6 +1,6 @@
 # Tests tools functions and types.
 
-$ToolsTests = "info_handle mount_path_string output signal"
+$ToolsTests = "digest_hash getopt info_handle mount_file_entry mount_file_system mount_handle mount_path_string output signal"
 $OptionSets = "offset" -split " "
 
 . .\test_functions.ps1

@@ -597,27 +597,32 @@ int fsext_test_inode_table_get_inode_by_number(
 	libfsext_inode_table_t *inode_table           = NULL;
 	libfsext_io_handle_t *io_handle               = NULL;
 	libfsext_superblock_t *superblock             = NULL;
+	void *memcpy_result                           = NULL;
+	void *memset_result                           = NULL;
 	int entry_index                               = 0;
 	int result                                    = 0;
 
 	/* Initialize test
 	 */
-	if( memory_set(
-	     image_data,
-	     0,
-	     4096 ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 image_data,
+	                 0,
+	                 4096 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
 	/* Place inode #2 at block 1 + 128 bytes
 	 */
-	if( memory_copy(
-	     &( image_data[ 1024 + 128 ] ),
-	     fsext_test_inode_table_inode_data1,
-	     128 ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 &( image_data[ 1024 + 128 ] ),
+	                 fsext_test_inode_table_inode_data1,
+	                 128 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = fsext_test_open_file_io_handle(
 	          &file_io_handle,

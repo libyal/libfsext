@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "fsext_test_function_hooks.h"
 #include "fsext_test_libcerror.h"
 #include "fsext_test_macros.h"
 #include "fsext_test_unused.h"
@@ -124,6 +125,35 @@ int fsext_test_tools_signal_attach(
 	libcerror_error_free(
 	 &error );
 
+#if !defined( WINAPI ) && defined( FSEXT_TEST_FUNCTION_HOOKS )
+	/* Test error cases with the signal function failing
+	 */
+	fsext_test_signal_attempts_before_fail = 0;
+
+	result = fsexttools_signal_attach(
+	          fsext_test_tools_signal_handler_function,
+	          &error );
+
+	if( fsext_test_signal_attempts_before_fail != -1 )
+	{
+		fsext_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSEXT_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* !defined( WINAPI ) && defined( FSEXT_TEST_FUNCTION_HOOKS ) */
+
 	return( 1 );
 
 on_error:
@@ -158,6 +188,47 @@ int fsext_test_tools_signal_detach(
 	 "error",
 	 error );
 
+#if !defined( WINAPI ) && defined( FSEXT_TEST_FUNCTION_HOOKS )
+	/* Test error cases with the signal function failing
+	 */
+	fsext_test_signal_attempts_before_fail = 0;
+
+	result = fsexttools_signal_detach(
+	          &error );
+
+	if( fsext_test_signal_attempts_before_fail != -1 )
+	{
+		fsext_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSEXT_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Restore the default signal handler
+	 */
+	result = fsexttools_signal_detach(
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* !defined( WINAPI ) && defined( FSEXT_TEST_FUNCTION_HOOKS ) */
+
 	return( 1 );
 
 on_error:
@@ -188,7 +259,7 @@ int main(
 
 	FSEXT_TEST_RUN(
 	 "fsexttools_signal_handler",
-	 fsext_test_tools_signal_handler )
+	 fsext_test_tools_signal_handler );
 
 #if defined( _MSC_VER )
 
@@ -201,15 +272,14 @@ int main(
 
 	FSEXT_TEST_RUN(
 	 "fsexttools_signal_attach",
-	 fsext_test_tools_signal_attach )
+	 fsext_test_tools_signal_attach );
 
 	FSEXT_TEST_RUN(
 	 "fsexttools_signal_detach",
-	 fsext_test_tools_signal_detach )
+	 fsext_test_tools_signal_detach );
 
 	return( EXIT_SUCCESS );
 
 on_error:
 	return( EXIT_FAILURE );
 }
-

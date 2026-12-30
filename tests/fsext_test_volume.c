@@ -2609,17 +2609,20 @@ int fsext_test_volume_read_block_groups(
 	libbfio_handle_t *file_io_handle          = NULL;
 	libcerror_error_t *error                  = NULL;
 	libfsext_volume_t *volume                 = NULL;
+	void *memcpy_result                       = NULL;
+	void *memset_result                       = NULL;
 	int result                                = 0;
 
 	/* Build a 2-block-group ext2 image with sparse superblock
 	 */
-	if( memory_set(
-	     image_data,
-	     0,
-	     32768 ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 image_data,
+	                 0,
+	                 32768 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	/* Block group 0 superblock at offset 1024 (block 1)
 	 */
@@ -2675,20 +2678,23 @@ int fsext_test_volume_read_block_groups(
 
 	/* Block group 1 (offset 16384): backup superblock at offset 16384 + 1024
 	 */
-	if( memory_copy(
-	     &( image_data[ 16384 + 1024 ] ),
-	     &( image_data[ 1024 ] ),
-	     1024 ) == NULL )
-	{
-		goto on_error;
-	}
-	if( memory_copy(
-	     &( image_data[ 16384 + 2048 ] ),
-	     &( image_data[ 2048 ] ),
-	     64 ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 &( image_data[ 16384 + 1024 ] ),
+	                 &( image_data[ 1024 ] ),
+	                 1024 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
+	memcpy_result = memory_copy(
+	                 &( image_data[ 16384 + 2048 ] ),
+	                 &( image_data[ 2048 ] ),
+	                 64 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = fsext_test_open_file_io_handle(
 	          &file_io_handle,
@@ -2764,6 +2770,141 @@ int fsext_test_volume_read_block_groups(
 	result = libfsext_internal_volume_read_block_groups(
 	          (libfsext_internal_volume_t *) volume,
 	          file_io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_volume_free(
+	          &volume,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fsext_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test with HAS_META_BLOCK_GROUPS enabled (32-byte descriptors) and invalid backup superblock
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 superblock->incompatible_features_flags,
+	 LIBFSEXT_INCOMPATIBLE_FEATURES_FLAG_HAS_META_BLOCK_GROUPS );
+	byte_stream_copy_from_uint32_little_endian(
+	 superblock->first_metadata_block_group,
+	 0 );
+	byte_stream_copy_from_uint32_little_endian(
+	 superblock->read_only_compatible_features_flags,
+	 0 );
+	image_data[ 16384 + 1080 ] = 0x00;
+	image_data[ 16384 + 1081 ] = 0x00;
+
+	result = fsext_test_open_file_io_handle(
+	          &file_io_handle,
+	          image_data,
+	          32768,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsext_volume_initialize(
+	          &volume,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsext_volume_open_file_io_handle(
+	          volume,
+	          file_io_handle,
+	          LIBFSEXT_OPEN_READ,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_volume_free(
+	          &volume,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fsext_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test with HAS_META_BLOCK_GROUPS + 64BIT_SUPPORT and overflow first_metadata_block_group
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 superblock->incompatible_features_flags,
+	 LIBFSEXT_INCOMPATIBLE_FEATURES_FLAG_HAS_META_BLOCK_GROUPS | LIBFSEXT_INCOMPATIBLE_FEATURES_FLAG_64BIT_SUPPORT );
+	byte_stream_copy_from_uint16_little_endian(
+	 ( (fsext_superblock_ext4_t *) superblock )->group_descriptor_size,
+	 64 );
+	byte_stream_copy_from_uint32_little_endian(
+	 superblock->first_metadata_block_group,
+	 0xffffffffUL );
+
+	result = fsext_test_open_file_io_handle(
+	          &file_io_handle,
+	          image_data,
+	          32768,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsext_volume_initialize(
+	          &volume,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsext_volume_open_file_io_handle(
+	          volume,
+	          file_io_handle,
+	          LIBFSEXT_OPEN_READ,
 	          &error );
 
 	FSEXT_TEST_ASSERT_EQUAL_INT(
@@ -3716,6 +3857,10 @@ int fsext_test_volume_get_file_entry_by_utf8_path(
 	uint32_t inode_number             = 0;
 	int result                        = 0;
 
+#if defined( HAVE_FSEXT_TEST_MEMORY )
+	int test_number                   = 0;
+#endif
+
 	/* Test root path
 	 */
 	result = libfsext_volume_get_file_entry_by_utf8_path(
@@ -3856,6 +4001,144 @@ int fsext_test_volume_get_file_entry_by_utf8_path(
 		FSEXT_TEST_ASSERT_IS_NULL(
 		 "error",
 		 error );
+
+		/* Test trailing slash and path through non-directory
+		 */
+		result = libfsext_volume_get_file_entry_by_utf8_path(
+		          volume,
+		          (const uint8_t *) "/dir1/",
+		          6,
+		          &file_entry,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		FSEXT_TEST_ASSERT_IS_NOT_NULL(
+		 "file_entry",
+		 file_entry );
+
+		result = libfsext_file_entry_free(
+		          &file_entry,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+#if defined( HAVE_FSEXT_TEST_MEMORY )
+		for( test_number = 0;
+		     test_number < 6;
+		     test_number++ )
+		{
+			fsext_test_malloc_attempts_before_fail = test_number;
+
+			result = libfsext_volume_get_file_entry_by_utf8_path(
+			          volume,
+			          nested_path,
+			          13,
+			          &file_entry,
+			          &error );
+
+			if( fsext_test_malloc_attempts_before_fail != -1 )
+			{
+				fsext_test_malloc_attempts_before_fail = -1;
+
+				if( file_entry != NULL )
+				{
+					libfsext_file_entry_free(
+					 &file_entry,
+					 NULL );
+				}
+			}
+			else
+			{
+				FSEXT_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 -1 );
+
+				FSEXT_TEST_ASSERT_IS_NOT_NULL(
+				 "error",
+				 error );
+
+				libcerror_error_free(
+				 &error );
+			}
+		}
+#endif /* defined( HAVE_FSEXT_TEST_MEMORY ) */
+
+		result = libfsext_volume_get_file_entry_by_utf8_path(
+		          volume,
+		          (const uint8_t *) "/file1/sub",
+		          10,
+		          &file_entry,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSEXT_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = libfsext_volume_get_file_entry_by_utf8_path(
+		          volume,
+		          (const uint8_t *) "file1",
+		          5,
+		          &file_entry,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		FSEXT_TEST_ASSERT_IS_NOT_NULL(
+		 "file_entry",
+		 file_entry );
+
+		result = libfsext_file_entry_free(
+		          &file_entry,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libfsext_volume_get_file_entry_by_utf8_path(
+		          volume,
+		          (const uint8_t *) "",
+		          0,
+		          &file_entry,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		FSEXT_TEST_ASSERT_IS_NOT_NULL(
+		 "file_entry",
+		 file_entry );
+
+		result = libfsext_file_entry_free(
+		          &file_entry,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
 	}
 	/* Test error cases
 	 */
@@ -3993,6 +4276,10 @@ int fsext_test_volume_get_file_entry_by_utf16_path(
 	uint32_t inode_number             = 0;
 	int result                        = 0;
 
+#if defined( HAVE_FSEXT_TEST_MEMORY )
+	int test_number                   = 0;
+#endif
+
 	/* Test root path
 	 */
 	result = libfsext_volume_get_file_entry_by_utf16_path(
@@ -4133,6 +4420,125 @@ int fsext_test_volume_get_file_entry_by_utf16_path(
 		FSEXT_TEST_ASSERT_IS_NULL(
 		 "error",
 		 error );
+
+		/* Test trailing slash and relative/empty path
+		 */
+		result = libfsext_volume_get_file_entry_by_utf16_path(
+		          volume,
+		          nested_path,
+		          6,
+		          &file_entry,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		FSEXT_TEST_ASSERT_IS_NOT_NULL(
+		 "file_entry",
+		 file_entry );
+
+		result = libfsext_file_entry_free(
+		          &file_entry,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+#if defined( HAVE_FSEXT_TEST_MEMORY )
+		for( test_number = 0;
+		     test_number < 6;
+		     test_number++ )
+		{
+			fsext_test_malloc_attempts_before_fail = test_number;
+
+			result = libfsext_volume_get_file_entry_by_utf16_path(
+			          volume,
+			          nested_path,
+			          13,
+			          &file_entry,
+			          &error );
+
+			if( fsext_test_malloc_attempts_before_fail != -1 )
+			{
+				fsext_test_malloc_attempts_before_fail = -1;
+
+				if( file_entry != NULL )
+				{
+					libfsext_file_entry_free(
+					 &file_entry,
+					 NULL );
+				}
+			}
+			else
+			{
+				FSEXT_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 -1 );
+
+				FSEXT_TEST_ASSERT_IS_NOT_NULL(
+				 "error",
+				 error );
+
+				libcerror_error_free(
+				 &error );
+			}
+		}
+#endif /* defined( HAVE_FSEXT_TEST_MEMORY ) */
+
+		result = libfsext_volume_get_file_entry_by_utf16_path(
+		          volume,
+		          &( file_path[ 1 ] ),
+		          5,
+		          &file_entry,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		FSEXT_TEST_ASSERT_IS_NOT_NULL(
+		 "file_entry",
+		 file_entry );
+
+		result = libfsext_file_entry_free(
+		          &file_entry,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libfsext_volume_get_file_entry_by_utf16_path(
+		          volume,
+		          root_path,
+		          0,
+		          &file_entry,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		FSEXT_TEST_ASSERT_IS_NOT_NULL(
+		 "file_entry",
+		 file_entry );
+
+		result = libfsext_file_entry_free(
+		          &file_entry,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
 	}
 	/* Test error cases
 	 */
@@ -4252,6 +4658,482 @@ on_error:
 	return( 0 );
 }
 
+/* Tests volume getter error cases on an unopened volume and memory failures
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_volume_unopened_getters(
+     uint8_t *image_data,
+     size_t image_data_size )
+{
+	uint8_t identifier[ 16 ];
+	uint8_t utf8_string[ 64 ];
+	uint16_t utf16_string[ 64 ];
+	uint8_t root_utf8_path[ 1 ]    = { '/' };
+	uint16_t root_utf16_path[ 1 ]  = { '/' };
+
+	libbfio_handle_t *file_io_handle  = NULL;
+	libcerror_error_t *error          = NULL;
+	libfsext_file_entry_t *file_entry = NULL;
+	libfsext_volume_t *volume         = NULL;
+	size_t string_size                = 0;
+	uint32_t value_32bit              = 0;
+	int32_t posix_time                = 0;
+	uint8_t format_version            = 0;
+	int result                        = 0;
+
+#if defined( HAVE_FSEXT_TEST_MEMORY )
+	int test_number                   = 0;
+#endif
+
+	result = libfsext_volume_initialize(
+	          &volume,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsext_volume_get_format_version(
+	          volume,
+	          &format_version,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_volume_get_features_flags(
+	          volume,
+	          &value_32bit,
+	          &value_32bit,
+	          &value_32bit,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_volume_get_identifier(
+	          volume,
+	          identifier,
+	          16,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_volume_get_utf8_label_size(
+	          volume,
+	          &string_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_volume_get_utf8_label(
+	          volume,
+	          utf8_string,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_volume_get_utf16_label_size(
+	          volume,
+	          &string_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_volume_get_utf16_label(
+	          volume,
+	          utf16_string,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_volume_get_utf8_last_mount_path_size(
+	          volume,
+	          &string_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_volume_get_utf8_last_mount_path(
+	          volume,
+	          utf8_string,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_volume_get_utf16_last_mount_path_size(
+	          volume,
+	          &string_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_volume_get_utf16_last_mount_path(
+	          volume,
+	          utf16_string,
+	          64,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_volume_get_last_mount_time(
+	          volume,
+	          &posix_time,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_volume_get_last_written_time(
+	          volume,
+	          &posix_time,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_volume_get_number_of_file_entries(
+	          volume,
+	          &value_32bit,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_volume_get_root_directory(
+	          volume,
+	          &file_entry,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_volume_get_file_entry_by_inode(
+	          volume,
+	          2,
+	          &file_entry,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_volume_get_file_entry_by_utf8_path(
+	          volume,
+	          root_utf8_path,
+	          1,
+	          &file_entry,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_volume_get_file_entry_by_utf16_path(
+	          volume,
+	          root_utf16_path,
+	          1,
+	          &file_entry,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSEXT_TEST_MEMORY )
+	result = fsext_test_open_file_io_handle(
+	          &file_io_handle,
+	          image_data,
+	          image_data_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	for( test_number = 0;
+	     test_number < 12;
+	     test_number++ )
+	{
+		fsext_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsext_volume_open_file_io_handle(
+		          volume,
+		          file_io_handle,
+		          LIBFSEXT_OPEN_READ,
+		          &error );
+
+		if( fsext_test_malloc_attempts_before_fail != -1 )
+		{
+			fsext_test_malloc_attempts_before_fail = -1;
+
+			if( result == 1 )
+			{
+				libfsext_volume_close(
+				 volume,
+				 NULL );
+			}
+		}
+		else
+		{
+			FSEXT_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSEXT_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	result = libfsext_volume_open_file_io_handle(
+	          volume,
+	          file_io_handle,
+	          LIBFSEXT_OPEN_READ,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	for( test_number = 0;
+	     test_number < 4;
+	     test_number++ )
+	{
+		fsext_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsext_volume_get_root_directory(
+		          volume,
+		          &file_entry,
+		          &error );
+
+		if( fsext_test_malloc_attempts_before_fail != -1 )
+		{
+			fsext_test_malloc_attempts_before_fail = -1;
+
+			if( file_entry != NULL )
+			{
+				libfsext_file_entry_free(
+				 &file_entry,
+				 NULL );
+			}
+		}
+		else
+		{
+			FSEXT_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	for( test_number = 0;
+	     test_number < 4;
+	     test_number++ )
+	{
+		fsext_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsext_volume_get_file_entry_by_inode(
+		          volume,
+		          12,
+		          &file_entry,
+		          &error );
+
+		if( fsext_test_malloc_attempts_before_fail != -1 )
+		{
+			fsext_test_malloc_attempts_before_fail = -1;
+
+			if( file_entry != NULL )
+			{
+				libfsext_file_entry_free(
+				 &file_entry,
+				 NULL );
+			}
+		}
+		else
+		{
+			FSEXT_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	result = libfsext_volume_close(
+	          volume,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = fsext_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+#endif /* defined( HAVE_FSEXT_TEST_MEMORY ) */
+
+	result = libfsext_volume_free(
+	          &volume,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_entry != NULL )
+	{
+		libfsext_file_entry_free(
+		 &file_entry,
+		 NULL );
+	}
+	if( volume != NULL )
+	{
+		libfsext_volume_free(
+		 &volume,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -4267,13 +5149,16 @@ int main(
 	uint8_t image_data[ FSEXT_TEST_VOLUME_IMAGE_SIZE ];
 
 	libbfio_handle_t *file_io_handle  = NULL;
+	FILE *temp_file_stream            = NULL;
 	libcerror_error_t *error          = NULL;
 	libfsext_volume_t *volume         = NULL;
 	system_character_t *option_offset = NULL;
 	system_character_t *source        = NULL;
 	system_integer_t option           = 0;
 	size_t string_length              = 0;
+	size_t write_count                = 0;
 	off64_t volume_offset             = 0;
+	int has_temp_file                 = 0;
 	int is_in_memory_image            = 0;
 	int result                        = 0;
 
@@ -4423,9 +5308,76 @@ int main(
 		fsext_test_volume_build_ext4_image(
 		 image_data );
 
+		/* Write synthetic ext4 image to a temporary file to exercise file-path open/close tests
+		 */
+		temp_file_stream = file_stream_open(
+		                    "fsext_test_volume.tmp",
+		                    FILE_STREAM_BINARY_OPEN_WRITE );
+
+		FSEXT_TEST_ASSERT_IS_NOT_NULL(
+		 "temp_file_stream",
+		 temp_file_stream );
+
+		has_temp_file = 1;
+
+		write_count = file_stream_write(
+		               temp_file_stream,
+		               image_data,
+		               FSEXT_TEST_VOLUME_IMAGE_SIZE );
+
+		FSEXT_TEST_ASSERT_EQUAL_SIZE(
+		 "write_count",
+		 write_count,
+		 (size_t) FSEXT_TEST_VOLUME_IMAGE_SIZE );
+
+		result = file_stream_close(
+		          temp_file_stream );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		temp_file_stream = NULL;
+
+		FSEXT_TEST_RUN_WITH_ARGS(
+		 "libfsext_volume_open",
+		 fsext_test_volume_open,
+		 _SYSTEM_STRING( "fsext_test_volume.tmp" ) );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+		FSEXT_TEST_RUN_WITH_ARGS(
+		 "libfsext_volume_open_wide",
+		 fsext_test_volume_open_wide,
+		 _SYSTEM_STRING( "fsext_test_volume.tmp" ) );
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+		FSEXT_TEST_RUN_WITH_ARGS(
+		 "libfsext_volume_open_file_io_handle",
+		 fsext_test_volume_open_file_io_handle,
+		 _SYSTEM_STRING( "fsext_test_volume.tmp" ) );
+
+		FSEXT_TEST_RUN_WITH_ARGS(
+		 "libfsext_volume_open_close",
+		 fsext_test_volume_open_close,
+		 _SYSTEM_STRING( "fsext_test_volume.tmp" ) );
+
+		remove(
+		 "fsext_test_volume.tmp" );
+
+		has_temp_file = 0;
+
 		FSEXT_TEST_RUN_WITH_ARGS(
 		 "libfsext_volume_open_file_io_handle",
 		 fsext_test_volume_open_file_io_handle_in_memory,
+		 image_data,
+		 FSEXT_TEST_VOLUME_IMAGE_SIZE );
+
+		FSEXT_TEST_RUN_WITH_ARGS(
+		 "libfsext_volume_unopened_getters",
+		 fsext_test_volume_unopened_getters,
 		 image_data,
 		 FSEXT_TEST_VOLUME_IMAGE_SIZE );
 
@@ -4663,6 +5615,16 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	if( temp_file_stream != NULL )
+	{
+		file_stream_close(
+		 temp_file_stream );
+	}
+	if( has_temp_file != 0 )
+	{
+		remove(
+		 "fsext_test_volume.tmp" );
 	}
 	if( volume != NULL )
 	{

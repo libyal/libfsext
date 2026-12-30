@@ -779,6 +779,8 @@ int fsext_test_attributes_block_read_file_io_handle(
 	libcerror_error_t *error              = NULL;
 	libbfio_handle_t *file_io_handle      = NULL;
 	libfsext_io_handle_t *io_handle       = NULL;
+	void *memcpy_result                   = NULL;
+	void *memset_result                   = NULL;
 	int number_of_attributes              = 0;
 	int result                            = 0;
 
@@ -822,20 +824,23 @@ int fsext_test_attributes_block_read_file_io_handle(
 
 	io_handle->block_size = 4096;
 
-	if( memory_set(
-	     fsext_test_attributes_block_data3,
-	     0,
-	     sizeof( fsext_test_attributes_block_data3 ) ) == NULL )
-	{
-		goto on_error;
-	}
-	if( memory_copy(
-	     fsext_test_attributes_block_data3,
-	     fsext_test_attributes_block_data1,
-	     80 ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 fsext_test_attributes_block_data3,
+	                 0,
+	                 sizeof( fsext_test_attributes_block_data3 ) );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memcpy_result = memory_copy(
+	                 fsext_test_attributes_block_data3,
+	                 fsext_test_attributes_block_data1,
+	                 80 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 	result = fsext_test_open_file_io_handle(
 	          &file_io_handle,
 	          fsext_test_attributes_block_data3,
@@ -1196,6 +1201,10 @@ int main(
 
 	return( EXIT_SUCCESS );
 
+#if defined( __GNUC__ ) && !defined( LIBFSEXT_DLL_IMPORT )
+
 on_error:
 	return( EXIT_FAILURE );
+
+#endif
 }

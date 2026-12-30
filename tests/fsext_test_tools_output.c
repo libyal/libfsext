@@ -21,6 +21,8 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <narrow_string.h>
+#include <system_string.h>
 #include <types.h>
 
 #include <stdio.h>
@@ -48,6 +50,8 @@ int fsext_test_tools_output_initialize(
 	libcerror_error_t *error = NULL;
 	int result               = 0;
 
+	/* Test regular cases
+	 */
 	result = fsexttools_output_initialize(
 	          _IONBF,
 	          &error );
@@ -61,6 +65,24 @@ int fsext_test_tools_output_initialize(
 	 "error",
 	 error );
 
+	/* Test error cases
+	 */
+	result = fsexttools_output_initialize(
+	          -1,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:
@@ -68,6 +90,278 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the fsexttools_output_copyright_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_tools_output_copyright_fprint(
+     void )
+{
+	char buffer[ 512 ];
+
+	FILE *file_stream = NULL;
+	size_t read_count = 0;
+	int has_temp_file = 0;
+	int result        = 0;
+
+	/* Test error cases
+	 * The function should return without printing anything
+	 */
+	fsexttools_output_copyright_fprint(
+	 NULL );
+
+	/* Test printing the copyright information
+	 */
+	file_stream = file_stream_open(
+	               "fsext_test_tools_output.log",
+	               FILE_STREAM_OPEN_WRITE );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	has_temp_file = 1;
+
+	fsexttools_output_copyright_fprint(
+	 file_stream );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	file_stream = file_stream_open(
+	               "fsext_test_tools_output.log",
+	               FILE_STREAM_OPEN_READ );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	read_count = file_stream_read(
+	              file_stream,
+	              buffer,
+	              sizeof( buffer ) );
+
+	FSEXT_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	remove(
+	 "fsext_test_tools_output.log" );
+
+	has_temp_file = 0;
+
+	return( 1 );
+
+on_error:
+	if( file_stream != NULL )
+	{
+		file_stream_close(
+		 file_stream );
+	}
+	if( has_temp_file != 0 )
+	{
+		remove(
+		 "fsext_test_tools_output.log" );
+	}
+	return( 0 );
+}
+
+/* Tests the fsexttools_output_version_fprint and fsexttools_output_version_detailed_fprint functions
+ * Returns 1 if successful or 0 if not
+ */
+int fsext_test_tools_output_version_fprint(
+     void )
+{
+	char buffer[ 512 ];
+
+	FILE *file_stream = NULL;
+	size_t read_count = 0;
+	int has_temp_file = 0;
+	int result        = 0;
+
+	/* Test error cases
+	 * The functions should return without printing anything
+	 */
+	fsexttools_output_version_fprint(
+	 NULL,
+	 "fsexttest" );
+
+	fsexttools_output_version_fprint(
+	 stdout,
+	 NULL );
+
+	fsexttools_output_version_detailed_fprint(
+	 NULL,
+	 "fsexttest" );
+
+	fsexttools_output_version_detailed_fprint(
+	 stdout,
+	 NULL );
+
+	/* Test printing the version information
+	 */
+	file_stream = file_stream_open(
+	               "fsext_test_tools_output.log",
+	               FILE_STREAM_OPEN_WRITE );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	has_temp_file = 1;
+
+	fsexttools_output_version_fprint(
+	 file_stream,
+	 "fsexttest" );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	file_stream = file_stream_open(
+	               "fsext_test_tools_output.log",
+	               FILE_STREAM_OPEN_READ );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	read_count = file_stream_read(
+	              file_stream,
+	              buffer,
+	              sizeof( buffer ) );
+
+	FSEXT_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	result = narrow_string_compare(
+	          buffer,
+	          "fsexttest",
+	          9 );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test printing the detailed version information
+	 */
+	file_stream = file_stream_open(
+	               "fsext_test_tools_output.log",
+	               FILE_STREAM_OPEN_WRITE );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	fsexttools_output_version_detailed_fprint(
+	 file_stream,
+	 "fsexttest" );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	file_stream = file_stream_open(
+	               "fsext_test_tools_output.log",
+	               FILE_STREAM_OPEN_READ );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	read_count = file_stream_read(
+	              file_stream,
+	              buffer,
+	              sizeof( buffer ) );
+
+	FSEXT_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	result = narrow_string_compare(
+	          buffer,
+	          "fsexttest",
+	          9 );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	remove(
+	 "fsext_test_tools_output.log" );
+
+	has_temp_file = 0;
+
+	return( 1 );
+
+on_error:
+	if( file_stream != NULL )
+	{
+		file_stream_close(
+		 file_stream );
+	}
+	if( has_temp_file != 0 )
+	{
+		remove(
+		 "fsext_test_tools_output.log" );
 	}
 	return( 0 );
 }
@@ -89,20 +383,18 @@ int main(
 
 	FSEXT_TEST_RUN(
 	 "fsexttools_output_initialize",
-	 fsext_test_tools_output_initialize )
+	 fsext_test_tools_output_initialize );
 
-	/* TODO add tests for fsexttools_output_copyright_fprint
-	 */
+	FSEXT_TEST_RUN(
+	 "fsexttools_output_copyright_fprint",
+	 fsext_test_tools_output_copyright_fprint );
 
-	/* TODO add tests for fsexttools_output_version_fprint
-	 */
-
-	/* TODO add tests for fsexttools_output_version_detailed_fprint
-	 */
+	FSEXT_TEST_RUN(
+	 "fsexttools_output_version_fprint",
+	 fsext_test_tools_output_version_fprint );
 
 	return( EXIT_SUCCESS );
 
 on_error:
 	return( EXIT_FAILURE );
 }
-

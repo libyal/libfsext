@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <narrow_string.h>
 #include <system_string.h>
 #include <types.h>
@@ -28,6 +29,10 @@
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
+#endif
+
+#if defined( HAVE_UNISTD_H )
+#include <unistd.h>
 #endif
 
 #include "fsext_test_functions.h"
@@ -205,9 +210,14 @@ on_error:
 int fsext_test_check_volume_signature(
      const system_character_t *source )
 {
+	uint8_t buffer[ 2048 ];
 	char narrow_source[ 256 ];
 
+	FILE *file_stream        = NULL;
 	libcerror_error_t *error = NULL;
+	void *memset_result      = NULL;
+	size_t write_count       = 0;
+	int has_temp_file        = 0;
 	int result               = 0;
 
 	if( source != NULL )
@@ -243,6 +253,141 @@ int fsext_test_check_volume_signature(
 		FSEXT_TEST_ASSERT_IS_NULL(
 		 "error",
 		 error );
+	}
+	else
+	{
+		/* Test check volume signature with a temporary file containing a valid signature
+		 */
+		memset_result = memory_set(
+		                 buffer,
+		                 0,
+		                 sizeof( buffer ) );
+
+		FSEXT_TEST_ASSERT_IS_NOT_NULL(
+		 "memset_result",
+		 memset_result );
+
+		buffer[ 1080 ] = 0x53;
+		buffer[ 1081 ] = 0xef;
+
+		file_stream = file_stream_open(
+		               "fsext_test_support_sig.tmp",
+		               FILE_STREAM_BINARY_OPEN_WRITE );
+
+		FSEXT_TEST_ASSERT_IS_NOT_NULL(
+		 "file_stream",
+		 file_stream );
+
+		has_temp_file = 1;
+
+		write_count = file_stream_write(
+		               file_stream,
+		               buffer,
+		               sizeof( buffer ) );
+
+		FSEXT_TEST_ASSERT_EQUAL_SIZE(
+		 "write_count",
+		 write_count,
+		 sizeof( buffer ) );
+
+		result = file_stream_close(
+		          file_stream );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		file_stream = NULL;
+
+		result = libfsext_check_volume_signature(
+		          "fsext_test_support_sig.tmp",
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		FSEXT_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+#if defined( HAVE_FSEXT_TEST_MEMORY )
+		/* Test libfsext_check_volume_signature with malloc failing
+		 */
+		fsext_test_malloc_attempts_before_fail = 0;
+
+		result = libfsext_check_volume_signature(
+		          "fsext_test_support_sig.tmp",
+		          &error );
+
+		if( fsext_test_malloc_attempts_before_fail != -1 )
+		{
+			fsext_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSEXT_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSEXT_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+		fsext_test_malloc_attempts_before_fail = 2;
+
+		result = libfsext_check_volume_signature(
+		          "fsext_test_support_sig.tmp",
+		          &error );
+
+		if( fsext_test_malloc_attempts_before_fail != -1 )
+		{
+			fsext_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSEXT_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSEXT_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+#endif /* defined( HAVE_FSEXT_TEST_MEMORY ) */
+
+		/* Test non-existent file
+		 */
+		result = libfsext_check_volume_signature(
+		          "fsext_test_support_nonexistent.tmp",
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSEXT_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		remove(
+		 "fsext_test_support_sig.tmp" );
+
+		has_temp_file = 0;
 	}
 	/* Test error cases
 	 */
@@ -317,6 +462,16 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	if( file_stream != NULL )
+	{
+		file_stream_close(
+		 file_stream );
+	}
+	if( has_temp_file != 0 )
+	{
+		remove(
+		 "fsext_test_support_sig.tmp" );
 	}
 	return( 0 );
 }

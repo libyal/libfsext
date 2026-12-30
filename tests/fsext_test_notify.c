@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "fsext_test_function_hooks.h"
 #include "fsext_test_libcerror.h"
 #include "fsext_test_libfsext.h"
 #include "fsext_test_macros.h"
@@ -70,10 +71,60 @@ int fsext_test_notify_set_stream(
 	 "error",
 	 error );
 
+#if defined( FSEXT_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-	/* TODO test libcnotify_stream_set failure
+	result = libfsext_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	fsext_test_fclose_attempts_before_fail = 0;
+
+	result = libfsext_notify_set_stream(
+	          NULL,
+	          &error );
+
+	if( fsext_test_fclose_attempts_before_fail != -1 )
+	{
+		fsext_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSEXT_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
 	 */
+	result = libfsext_notify_stream_close(
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( FSEXT_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -176,10 +227,59 @@ int fsext_test_notify_stream_close(
 	 "error",
 	 error );
 
+#if defined( FSEXT_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-	/* TODO test libcnotify_stream_close failure
+	result = libfsext_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	fsext_test_fclose_attempts_before_fail = 0;
+
+	result = libfsext_notify_stream_close(
+	          &error );
+
+	if( fsext_test_fclose_attempts_before_fail != -1 )
+	{
+		fsext_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSEXT_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
 	 */
+	result = libfsext_notify_stream_close(
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( FSEXT_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 

@@ -920,7 +920,7 @@ int info_handle_name_value_fprint(
 			print_count = system_string_sprintf(
 			               &( escaped_value_string[ escaped_value_string_index ] ),
 			               escaped_value_string_size - escaped_value_string_index,
-			               "\\x%02" PRIx32 "",
+			               _SYSTEM_STRING( "\\x%02" PRIx32 "" ),
 			               unicode_character );
 
 			if( print_count < 0 )

@@ -1176,8 +1176,14 @@ int fsext_test_extended_attribute_values_modes(
 	libfsext_inode_table_t *inode_table           = NULL;
 	libfsext_io_handle_t *io_handle               = NULL;
 	libfsext_superblock_t *superblock             = NULL;
+	void *memcpy_result                           = NULL;
+	void *memset_result                           = NULL;
 	int entry_index                               = 0;
 	int result                                    = 0;
+
+#if defined( HAVE_FSEXT_TEST_MEMORY )
+	int test_number                               = 0;
+#endif
 
 	/* Initialize inline extended attribute
 	 */
@@ -1221,13 +1227,14 @@ int fsext_test_extended_attribute_values_modes(
 	 "attribute_values->value_data",
 	 attribute_values->value_data );
 
-	if( memory_copy(
-	     attribute_values->value_data,
-	     fsext_test_extended_attribute_value_data1,
-	     16 ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 attribute_values->value_data,
+	                 fsext_test_extended_attribute_value_data1,
+	                 16 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = libfsext_extended_attribute_initialize(
 	          &extended_attr,
@@ -1242,35 +1249,45 @@ int fsext_test_extended_attribute_values_modes(
 	 result,
 	 1 );
 
-	FSEXT_TEST_ASSERT_EQUAL_INT(
-	 "get_utf8_name_size",
-	 fsext_test_extended_attribute_get_utf8_name_size(
-	  extended_attr ),
-	 1 );
+	result = fsext_test_extended_attribute_get_utf8_name_size(
+	          extended_attr );
 
 	FSEXT_TEST_ASSERT_EQUAL_INT(
-	 "get_utf8_name",
-	 fsext_test_extended_attribute_get_utf8_name(
-	  extended_attr ),
+	 "result",
+	 result,
 	 1 );
 
-	FSEXT_TEST_ASSERT_EQUAL_INT(
-	 "get_utf16_name_size",
-	 fsext_test_extended_attribute_get_utf16_name_size(
-	  extended_attr ),
-	 1 );
+	result = fsext_test_extended_attribute_get_utf8_name(
+	          extended_attr );
 
 	FSEXT_TEST_ASSERT_EQUAL_INT(
-	 "get_utf16_name",
-	 fsext_test_extended_attribute_get_utf16_name(
-	  extended_attr ),
+	 "result",
+	 result,
 	 1 );
 
+	result = fsext_test_extended_attribute_get_utf16_name_size(
+	          extended_attr );
+
 	FSEXT_TEST_ASSERT_EQUAL_INT(
-	 "data_stream (inline)",
-	 fsext_test_extended_attribute_data_stream(
-	  extended_attr,
-	  0 ),
+	 "result",
+	 result,
+	 1 );
+
+	result = fsext_test_extended_attribute_get_utf16_name(
+	          extended_attr );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fsext_test_extended_attribute_data_stream(
+	          extended_attr,
+	          0 );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
 	 1 );
 
 	result = libfsext_extended_attribute_free(
@@ -1284,27 +1301,32 @@ int fsext_test_extended_attribute_values_modes(
 
 	/* Test inode-backed extended attribute (EA inode #2 pointing to block 2)
 	 */
-	if( memory_set(
-	     image_data,
-	     0,
-	     4096 ) == NULL )
-	{
-		goto on_error;
-	}
-	if( memory_copy(
-	     &( image_data[ 1024 + 128 ] ),
-	     fsext_test_extended_attribute_inode_data1,
-	     128 ) == NULL )
-	{
-		goto on_error;
-	}
-	if( memory_copy(
-	     &( image_data[ 2048 ] ),
-	     fsext_test_extended_attribute_value_data1,
-	     16 ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 image_data,
+	                 0,
+	                 4096 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memcpy_result = memory_copy(
+	                 &( image_data[ 1024 + 128 ] ),
+	                 fsext_test_extended_attribute_inode_data1,
+	                 128 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
+	memcpy_result = memory_copy(
+	                 &( image_data[ 2048 ] ),
+	                 fsext_test_extended_attribute_value_data1,
+	                 16 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = fsext_test_open_file_io_handle(
 	          &file_io_handle,
@@ -1391,12 +1413,70 @@ int fsext_test_extended_attribute_values_modes(
 	 result,
 	 1 );
 
+	result = fsext_test_extended_attribute_data_stream(
+	          extended_attr,
+	          1 );
+
 	FSEXT_TEST_ASSERT_EQUAL_INT(
-	 "data_stream (inode-backed)",
-	 fsext_test_extended_attribute_data_stream(
-	  extended_attr,
-	  1 ),
+	 "result",
+	 result,
 	 1 );
+
+#if defined( HAVE_FSEXT_TEST_MEMORY )
+	/* Test malloc failures when creating inode-backed data stream
+	 */
+	for( test_number = 0;
+	     test_number < 6;
+	     test_number++ )
+	{
+		result = libfsext_extended_attribute_free(
+		          &extended_attr,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libfsext_extended_attribute_initialize(
+		          &extended_attr,
+		          io_handle,
+		          file_io_handle,
+		          inode_table,
+		          attribute_values,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		fsext_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsext_internal_extended_attribute_get_data_stream(
+		          (libfsext_internal_extended_attribute_t *) extended_attr,
+		          &error );
+
+		if( fsext_test_malloc_attempts_before_fail != -1 )
+		{
+			fsext_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSEXT_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSEXT_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FSEXT_TEST_MEMORY ) */
 
 	/* Clean up
 	 */

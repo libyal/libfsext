@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -281,8 +282,14 @@ on_error:
 int fsext_test_attribute_values_read_data(
      void )
 {
+	uint8_t test_data[ 24 ];
+
 	libcerror_error_t *error                      = NULL;
 	libfsext_attribute_values_t *attribute_values = NULL;
+	void *memcpy_result                           = NULL;
+	size_t string_size                            = 0;
+	uint8_t name_indices[ 8 ]                     = { 0, 1, 2, 3, 4, 6, 7, 8 };
+	int index                                     = 0;
 	int result                                    = 0;
 
 	/* Initialize test
@@ -304,7 +311,153 @@ int fsext_test_attribute_values_read_data(
 	 "error",
 	 error );
 
-	/* Test regular cases
+	/* Test empty attribute values name size getters
+	 */
+	result = libfsext_attribute_values_get_utf8_name_size(
+	          attribute_values,
+	          &string_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_EQUAL_SIZE(
+	 "string_size",
+	 string_size,
+	 (size_t) 0 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_attribute_values_get_utf8_name_size(
+	          attribute_values,
+	          NULL,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_attribute_values_get_utf16_name_size(
+	          attribute_values,
+	          &string_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_EQUAL_SIZE(
+	 "string_size",
+	 string_size,
+	 (size_t) 0 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsext_attribute_values_get_utf16_name_size(
+	          attribute_values,
+	          NULL,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases across all supported name indices
+	 */
+	memcpy_result = memory_copy(
+	                 test_data,
+	                 fsext_test_attribute_values_data1,
+	                 24 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
+	for( index = 0;
+	     index < 8;
+	     index++ )
+	{
+		test_data[ 1 ] = name_indices[ index ];
+
+		result = libfsext_attribute_values_read_data(
+		          attribute_values,
+		          test_data,
+		          24,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		FSEXT_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = libfsext_attribute_values_free(
+		          &attribute_values,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libfsext_attribute_values_initialize(
+		          &attribute_values,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	/* Test unsupported name index
+	 */
+	test_data[ 1 ] = 5;
+
+	result = libfsext_attribute_values_read_data(
+	          attribute_values,
+	          test_data,
+	          24,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular case
 	 */
 	result = libfsext_attribute_values_read_data(
 	          attribute_values,
@@ -434,7 +587,7 @@ on_error:
 /* Tests the libfsext_attribute_values_compare_name_with_utf8_string function
  * Returns 1 if successful or 0 if not
  */
-int fsapfs_test_attribute_values_compare_name_with_utf8_string(
+int fsext_test_attribute_values_compare_name_with_utf8_string(
      libfsext_attribute_values_t *attribute_values )
 {
 	uint8_t utf8_string[ 14 ] = { 'u', 's', 'e', 'r', '.', 'm', 'y', 'x', 'a', 't', 't', 'r', '1', 0 };
@@ -696,7 +849,7 @@ on_error:
 /* Tests the libfsext_attribute_values_compare_name_with_utf16_string function
  * Returns 1 if successful or 0 if not
  */
-int fsapfs_test_attribute_values_compare_name_with_utf16_string(
+int fsext_test_attribute_values_compare_name_with_utf16_string(
      libfsext_attribute_values_t *attribute_values )
 {
 	uint16_t utf16_string[ 14 ] = { 'u', 's', 'e', 'r', '.', 'm', 'y', 'x', 'a', 't', 't', 'r', '1', 0 };
@@ -1032,7 +1185,7 @@ int main(
 	 */
 	FSEXT_TEST_RUN_WITH_ARGS(
 	 "libfsext_attribute_values_compare_name_with_utf8_string",
-	 fsapfs_test_attribute_values_compare_name_with_utf8_string,
+	 fsext_test_attribute_values_compare_name_with_utf8_string,
 	 attribute_values );
 
 	FSEXT_TEST_RUN_WITH_ARGS(
@@ -1047,7 +1200,7 @@ int main(
 
 	FSEXT_TEST_RUN_WITH_ARGS(
 	 "libfsext_attribute_values_compare_name_with_utf16_string",
-	 fsapfs_test_attribute_values_compare_name_with_utf16_string,
+	 fsext_test_attribute_values_compare_name_with_utf16_string,
 	 attribute_values );
 
 	FSEXT_TEST_RUN_WITH_ARGS(

@@ -604,9 +604,13 @@ on_error:
 int fsext_test_inode_read_data(
      void )
 {
+	uint8_t ext4_inode_data[ 256 ];
+
 	libcerror_error_t *error        = NULL;
 	libfsext_inode_t *inode         = NULL;
 	libfsext_io_handle_t *io_handle = NULL;
+	void *memcpy_result             = NULL;
+	void *memset_result             = NULL;
 	int result                      = 0;
 
 	/* Initialize test
@@ -736,6 +740,114 @@ int fsext_test_inode_read_data(
 	 "inode->is_empty",
 	 inode->is_empty,
 	 1 );
+
+	/* Test ext4 256-byte inode with extra timestamp epoch bits and metadata checksum
+	 */
+	memset_result = memory_set(
+	                 ext4_inode_data,
+	                 0,
+	                 sizeof( ext4_inode_data ) );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memcpy_result = memory_copy(
+	                 ext4_inode_data,
+	                 fsext_test_inode_data3,
+	                 128 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
+	/* extended_inode_size = 28, extra time epoch bits = 1
+	 */
+	ext4_inode_data[ 128 ] = 28;
+	ext4_inode_data[ 132 ] = 0x05;
+	ext4_inode_data[ 136 ] = 0x05;
+	ext4_inode_data[ 140 ] = 0x05;
+	ext4_inode_data[ 148 ] = 0x05;
+
+	io_handle->format_version                      = 4;
+	io_handle->inode_size                          = 256;
+	io_handle->read_only_compatible_features_flags = LIBFSEXT_READ_ONLY_COMPATIBLE_FEATURES_FLAG_METADATA_CHECKSUM;
+
+	result = libfsext_inode_read_data(
+	          inode,
+	          io_handle,
+	          ext4_inode_data,
+	          256,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test 128-byte inode with metadata checksum enabled
+	 */
+	io_handle->inode_size = 128;
+
+	result = libfsext_inode_read_data(
+	          inode,
+	          io_handle,
+	          ext4_inode_data,
+	          128,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	io_handle->read_only_compatible_features_flags = 0;
+
+	/* Test libfsext_inode_read_data_reference error cases
+	 */
+	result = libfsext_inode_read_data_reference(
+	          NULL,
+	          io_handle,
+	          NULL,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsext_inode_read_data_reference(
+	          inode,
+	          NULL,
+	          NULL,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
 
 	/* Test error cases
 	 */
@@ -2323,25 +2435,33 @@ int fsext_test_inode_data_blocks(
 	libcerror_error_t *error         = NULL;
 	libfsext_extent_t *last_extent   = NULL;
 	libfsext_io_handle_t *io_handle  = NULL;
+	void *memset_result              = NULL;
 	int number_of_extents            = 0;
 	int result                       = 0;
 
+#if defined( HAVE_FSEXT_TEST_MEMORY )
+	int test_number                  = 0;
+#endif
+
 	/* Build a 16-block image with block_size = 16 (4 uint32 block pointers per block)
 	 */
-	if( memory_set(
-	     block_image,
-	     0,
-	     256 ) == NULL )
-	{
-		goto on_error;
-	}
-	if( memory_set(
-	     data_ref,
-	     0,
-	     60 ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 block_image,
+	                 0,
+	                 256 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_set(
+	                 data_ref,
+	                 0,
+	                 60 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	/* Direct blocks: 1, 2 (merged), 0, 0 (sparse merged), 5, rest 0
 	 */
@@ -2404,6 +2524,52 @@ int fsext_test_inode_data_blocks(
 
 	/* Test direct + single + double + triple indirect blocks
 	 */
+#if defined( HAVE_FSEXT_TEST_MEMORY )
+	for( test_number = 0;
+	     test_number < 12;
+	     test_number++ )
+	{
+		fsext_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsext_data_blocks_read_inode_data_reference(
+		          extents_array,
+		          io_handle,
+		          file_io_handle,
+		          40,
+		          data_ref,
+		          60,
+		          &error );
+
+		if( fsext_test_malloc_attempts_before_fail != -1 )
+		{
+			fsext_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			FSEXT_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSEXT_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+		result = libcdata_array_empty(
+		          extents_array,
+		          (int (*)(intptr_t **, libcerror_error_t **)) &libfsext_extent_free,
+		          &error );
+
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+#endif /* defined( HAVE_FSEXT_TEST_MEMORY ) */
+
 	result = libfsext_data_blocks_read_inode_data_reference(
 	          extents_array,
 	          io_handle,
@@ -2449,13 +2615,14 @@ int fsext_test_inode_data_blocks(
 
 	/* Test sparse indirect pointers (data_ref[48..59] == 0 with number_of_blocks = 40)
 	 */
-	if( memory_set(
-	     &( data_ref[ 48 ] ),
-	     0,
-	     12 ) == NULL )
-	{
-		goto on_error;
-	}
+	memset_result = memory_set(
+	                 &( data_ref[ 48 ] ),
+	                 0,
+	                 12 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	result = libfsext_data_blocks_read_inode_data_reference(
 	          extents_array,

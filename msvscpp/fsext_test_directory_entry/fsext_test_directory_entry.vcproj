@@ -198,6 +198,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\tests\fsext_test_libuna.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\tests\fsext_test_macros.h"
 				>
 			</File>

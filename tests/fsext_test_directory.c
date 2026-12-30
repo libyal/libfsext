@@ -1179,6 +1179,7 @@ int fsext_test_directory_read_inline_data(
 	libfsext_directory_t *directory = NULL;
 	libfsext_inode_t *inode         = NULL;
 	libfsext_io_handle_t *io_handle = NULL;
+	void *memcpy_result             = NULL;
 	int number_of_entries           = 0;
 	int result                      = 0;
 
@@ -1366,13 +1367,14 @@ int fsext_test_directory_read_inline_data(
 	inode->flags     = LIBFSEXT_INODE_FLAG_INLINE_DATA;
 	inode->data_size = 52;
 
-	if( memory_copy(
-	     inode->data_reference,
-	     inline_data,
-	     52 ) == NULL )
-	{
-		goto on_error;
-	}
+	memcpy_result = memory_copy(
+	                 inode->data_reference,
+	                 inline_data,
+	                 52 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = libfsext_directory_read_file_io_handle(
 	          directory,

@@ -26,7 +26,12 @@ MSVSCPP_FILES = \
 	fsext_test_notify/fsext_test_notify.vcproj \
 	fsext_test_superblock/fsext_test_superblock.vcproj \
 	fsext_test_support/fsext_test_support.vcproj \
+	fsext_test_tools_digest_hash/fsext_test_tools_digest_hash.vcproj \
+	fsext_test_tools_getopt/fsext_test_tools_getopt.vcproj \
 	fsext_test_tools_info_handle/fsext_test_tools_info_handle.vcproj \
+	fsext_test_tools_mount_file_entry/fsext_test_tools_mount_file_entry.vcproj \
+	fsext_test_tools_mount_file_system/fsext_test_tools_mount_file_system.vcproj \
+	fsext_test_tools_mount_handle/fsext_test_tools_mount_handle.vcproj \
 	fsext_test_tools_mount_path_string/fsext_test_tools_mount_path_string.vcproj \
 	fsext_test_tools_output/fsext_test_tools_output.vcproj \
 	fsext_test_tools_signal/fsext_test_tools_signal.vcproj \

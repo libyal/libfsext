@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <memory.h>
+#include <system_string.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -31,6 +32,7 @@
 #include "fsext_test_libcpath.h"
 #include "fsext_test_libfsext.h"
 #include "fsext_test_macros.h"
+#include "fsext_test_memory.h"
 #include "fsext_test_unused.h"
 
 #include "../fsexttools/mount_path_string.h"
@@ -48,6 +50,7 @@ int fsext_test_tools_mount_path_string_copy_hexadecimal_to_integer_32_bit(
      void )
 {
 	system_character_t error_string[ 5 ] = { '2', '0', 'Z', '8', 0 };
+	system_character_t hex_lower[ 5 ]    = { '1', 'a', 'b', 'f', 0 };
 	system_character_t string[ 5 ]       = { '2', '0', '2', '8', 0 };
 	libcerror_error_t *error             = NULL;
 	uint32_t value_32bit                 = 0;
@@ -70,6 +73,26 @@ int fsext_test_tools_mount_path_string_copy_hexadecimal_to_integer_32_bit(
 	 "value_32bit",
 	 value_32bit,
 	 (uint32_t) 0x2028 );
+
+	FSEXT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = mount_path_string_copy_hexadecimal_to_integer_32_bit(
+	          hex_lower,
+	          4,
+	          &value_32bit,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSEXT_TEST_ASSERT_EQUAL_UINT32(
+	 "value_32bit",
+	 value_32bit,
+	 (uint32_t) 0x1abf );
 
 	FSEXT_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -196,6 +219,7 @@ int fsext_test_tools_mount_path_string_copy_from_file_entry_path(
 	system_character_t file_entry_path3[ 7 ] = { 't', 'e', 0xe2, 0x80, 0xa8, 't', 0 };
 	system_character_t file_entry_path4[ 5 ] = { 't', 'e', LIBCPATH_SEPARATOR, 't', 0 };
 	system_character_t file_entry_path5[ 5 ] = { 't', 'e', ESCAPE_CHARACTER, 't', 0 };
+	system_character_t file_entry_bad[ 3 ]   = { 't', (char) 0xff, 0 };
 	system_character_t expected_path2[ 8 ]   = { 't', 'e', ESCAPE_CHARACTER, 'x', '0', '3', 't', 0 };
 	system_character_t expected_path3[ 14 ]  = { 't', 'e', ESCAPE_CHARACTER, 'U', '0', '0', '0', '0', '2', '0', '2', '8', 't', 0 };
 #if defined( WINAPI ) || defined( __MINGW32__ )
@@ -527,6 +551,97 @@ int fsext_test_tools_mount_path_string_copy_from_file_entry_path(
 	libcerror_error_free(
 	 &error );
 
+	result = mount_path_string_copy_from_file_entry_path(
+	          &path,
+	          &path_size,
+	          file_entry_path1,
+	          5,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	memory_free(
+	 path );
+
+	path = NULL;
+
+	result = mount_path_string_copy_from_file_entry_path(
+	          &path,
+	          &path_size,
+	          file_entry_path1,
+	          (size_t) SSIZE_MAX / 2,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if !defined( HAVE_WIDE_SYSTEM_CHARACTER )
+	result = mount_path_string_copy_from_file_entry_path(
+	          &path,
+	          &path_size,
+	          file_entry_bad,
+	          2,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSEXT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+#endif /* !defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
+#if defined( HAVE_FSEXT_TEST_MEMORY )
+	fsext_test_malloc_attempts_before_fail = 0;
+
+	result = mount_path_string_copy_from_file_entry_path(
+	          &path,
+	          &path_size,
+	          file_entry_path1,
+	          5,
+	          &error );
+
+	if( fsext_test_malloc_attempts_before_fail != -1 )
+	{
+		fsext_test_malloc_attempts_before_fail = -1;
+
+		if( path != NULL )
+		{
+			memory_free(
+			 path );
+
+			path = NULL;
+		}
+	}
+	else
+	{
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FSEXT_TEST_MEMORY ) */
+
 	return( 1 );
 
 on_error:
@@ -568,6 +683,20 @@ int fsext_test_tools_mount_path_string_copy_to_file_entry_path(
 	system_character_t expected_file_entry_path5[ 6 ] = { LIBFSEXT_SEPARATOR, 't', 'e', LIBFSEXT_SEPARATOR, 't', 0 };
 	system_character_t path1[ 6 ]                     = { LIBCPATH_SEPARATOR, 't', 'e', 's', 't', 0 };
 	system_character_t path5[ 6 ]                     = { LIBCPATH_SEPARATOR, 't', 'e', LIBCPATH_SEPARATOR, 't', 0 };
+	system_character_t path_bad_escape[ 7 ]           = { LIBCPATH_SEPARATOR, 't', 'e', ESCAPE_CHARACTER, 'q', 't', 0 };
+	system_character_t path_bad_hex_u[ 14 ]           = { LIBCPATH_SEPARATOR, 't', 'e', ESCAPE_CHARACTER, 'U', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 0 };
+	system_character_t path_bad_hex_x[ 8 ]            = { LIBCPATH_SEPARATOR, 't', 'e', ESCAPE_CHARACTER, 'x', 'Z', 'Z', 0 };
+	system_character_t path_short_u[ 8 ]              = { LIBCPATH_SEPARATOR, 't', 'e', ESCAPE_CHARACTER, 'U', '0', '0', 0 };
+	system_character_t path_short_x[ 6 ]              = { LIBCPATH_SEPARATOR, 't', 'e', ESCAPE_CHARACTER, 'x', 0 };
+	system_character_t path_trailing_escape[ 5 ]      = { LIBCPATH_SEPARATOR, 't', 'e', ESCAPE_CHARACTER, 0 };
+	system_character_t path_u0041[ 15 ]               = { LIBCPATH_SEPARATOR, 't', 'e', ESCAPE_CHARACTER, 'U', '0', '0', '0', '0', '0', '0', '4', '1', 't', 0 };
+	system_character_t path_ud800[ 15 ]               = { LIBCPATH_SEPARATOR, 't', 'e', ESCAPE_CHARACTER, 'U', '0', '0', '0', '0', 'd', '8', '0', '0', 't', 0 };
+	system_character_t path_x2f[ 9 ]                  = { LIBCPATH_SEPARATOR, 't', 'e', ESCAPE_CHARACTER, 'x', '2', 'f', 't', 0 };
+	system_character_t path_x41[ 9 ]                  = { LIBCPATH_SEPARATOR, 't', 'e', ESCAPE_CHARACTER, 'x', '4', '1', 't', 0 };
+	system_character_t path_x7f[ 9 ]                  = { LIBCPATH_SEPARATOR, 't', 'e', ESCAPE_CHARACTER, 'x', '7', 'f', 't', 0 };
+#if !defined( HAVE_WIDE_SYSTEM_CHARACTER )
+	system_character_t path_bad[ 3 ]                  = { LIBCPATH_SEPARATOR, (char) 0xff, 0 };
+#endif
 	libcerror_error_t *error                          = NULL;
 	system_character_t *file_entry_path               = NULL;
 	size_t file_entry_path_size                       = 0;
@@ -784,6 +913,130 @@ int fsext_test_tools_mount_path_string_copy_to_file_entry_path(
 	/* Test error cases
 	 */
 	result = mount_path_string_copy_to_file_entry_path(
+	          path_x7f,
+	          8,
+	          &file_entry_path,
+	          &file_entry_path_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	memory_free(
+	 file_entry_path );
+
+	file_entry_path = NULL;
+
+	result = mount_path_string_copy_to_file_entry_path(
+	          path_x2f,
+	          8,
+	          &file_entry_path,
+	          &file_entry_path_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	memory_free(
+	 file_entry_path );
+
+	file_entry_path = NULL;
+
+	result = mount_path_string_copy_to_file_entry_path(
+	          path_x41,
+	          8,
+	          &file_entry_path,
+	          &file_entry_path_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_path_string_copy_to_file_entry_path(
+	          path_ud800,
+	          14,
+	          &file_entry_path,
+	          &file_entry_path_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_path_string_copy_to_file_entry_path(
+	          path_u0041,
+	          14,
+	          &file_entry_path,
+	          &file_entry_path_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_path_string_copy_to_file_entry_path(
+	          path_short_x,
+	          5,
+	          &file_entry_path,
+	          &file_entry_path_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_path_string_copy_to_file_entry_path(
+	          path_short_u,
+	          7,
+	          &file_entry_path,
+	          &file_entry_path_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_path_string_copy_to_file_entry_path(
+	          path_bad_escape,
+	          6,
+	          &file_entry_path,
+	          &file_entry_path_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_path_string_copy_to_file_entry_path(
 	          NULL,
 	          5,
 	          &file_entry_path,
@@ -877,6 +1130,132 @@ int fsext_test_tools_mount_path_string_copy_to_file_entry_path(
 
 	libcerror_error_free(
 	 &error );
+
+	result = mount_path_string_copy_to_file_entry_path(
+	          _SYSTEM_STRING( "relative" ),
+	          8,
+	          &file_entry_path,
+	          &file_entry_path_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_path_string_copy_to_file_entry_path(
+	          path_trailing_escape,
+	          4,
+	          &file_entry_path,
+	          &file_entry_path_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_path_string_copy_to_file_entry_path(
+	          path_bad_hex_x,
+	          7,
+	          &file_entry_path,
+	          &file_entry_path_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_path_string_copy_to_file_entry_path(
+	          path_bad_hex_u,
+	          13,
+	          &file_entry_path,
+	          &file_entry_path_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_path_string_copy_to_file_entry_path(
+	          path1,
+	          (size_t) ( SSIZE_MAX / sizeof( system_character_t ) ),
+	          &file_entry_path,
+	          &file_entry_path_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+#if !defined( HAVE_WIDE_SYSTEM_CHARACTER )
+	result = mount_path_string_copy_to_file_entry_path(
+	          path_bad,
+	          2,
+	          &file_entry_path,
+	          &file_entry_path_size,
+	          &error );
+
+	FSEXT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+#endif /* !defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
+#if defined( HAVE_FSEXT_TEST_MEMORY )
+	fsext_test_malloc_attempts_before_fail = 0;
+
+	result = mount_path_string_copy_to_file_entry_path(
+	          path1,
+	          5,
+	          &file_entry_path,
+	          &file_entry_path_size,
+	          &error );
+
+	if( fsext_test_malloc_attempts_before_fail != -1 )
+	{
+		fsext_test_malloc_attempts_before_fail = -1;
+
+		if( file_entry_path != NULL )
+		{
+			memory_free(
+			 file_entry_path );
+
+			file_entry_path = NULL;
+		}
+	}
+	else
+	{
+		FSEXT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FSEXT_TEST_MEMORY ) */
 
 	return( 1 );
 
