@@ -43,6 +43,20 @@ struct libfsext_directory
 	/* Entries array
 	 */
 	libcdata_array_t *entries_array;
+
+	/* The UTF-8 encoded name to look up,
+	 * if set only the first matching directory entry is read from the directory blocks
+	 */
+	const uint8_t *utf8_lookup_name;
+
+	/* The UTF-16 encoded name to look up,
+	 * if set only the first matching directory entry is read from the directory blocks
+	 */
+	const uint16_t *utf16_lookup_name;
+
+	/* The length of the name to look up
+	 */
+	size_t lookup_name_length;
 };
 
 int libfsext_directory_initialize(
@@ -51,6 +65,13 @@ int libfsext_directory_initialize(
 
 int libfsext_directory_free(
      libfsext_directory_t **directory,
+     libcerror_error_t **error );
+
+int libfsext_directory_check_entry_data(
+     libfsext_directory_t *directory,
+     const uint8_t *data,
+     size_t data_size,
+     uint16_t *entry_size,
      libcerror_error_t **error );
 
 int libfsext_directory_read_block_data(

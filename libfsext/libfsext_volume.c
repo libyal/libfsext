@@ -3585,23 +3585,6 @@ int libfsext_internal_volume_get_file_entry_by_utf8_path(
 
 				goto on_error;
 			}
-			if( libfsext_directory_read_file_io_handle(
-			     directory,
-			     internal_volume->io_handle,
-			     internal_volume->file_io_handle,
-			     inode,
-			     error ) != 1 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_IO,
-				 LIBCERROR_IO_ERROR_READ_FAILED,
-				 "%s: unable to read directory from inode: %" PRIu32 ".",
-				 function,
-				 inode_number );
-
-				goto on_error;
-			}
 			utf8_string_segment        = &( utf8_string[ utf8_string_index ] );
 			utf8_string_segment_length = utf8_string_index;
 
@@ -3633,6 +3616,26 @@ int libfsext_internal_volume_get_file_entry_by_utf8_path(
 			}
 			utf8_string_segment_length = utf8_string_index - utf8_string_segment_length;
 
+			directory->utf8_lookup_name   = utf8_string_segment;
+			directory->lookup_name_length = utf8_string_segment_length;
+
+			if( libfsext_directory_read_file_io_handle(
+			     directory,
+			     internal_volume->io_handle,
+			     internal_volume->file_io_handle,
+			     inode,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_IO,
+				 LIBCERROR_IO_ERROR_READ_FAILED,
+				 "%s: unable to read directory from inode: %" PRIu32 ".",
+				 function,
+				 inode_number );
+
+				goto on_error;
+			}
 			if( utf8_string_segment_length == 0 )
 			{
 				result = 0;
@@ -4037,23 +4040,6 @@ int libfsext_internal_volume_get_file_entry_by_utf16_path(
 
 				goto on_error;
 			}
-			if( libfsext_directory_read_file_io_handle(
-			     directory,
-			     internal_volume->io_handle,
-			     internal_volume->file_io_handle,
-			     inode,
-			     error ) != 1 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_IO,
-				 LIBCERROR_IO_ERROR_READ_FAILED,
-				 "%s: unable to read directory from inode: %" PRIu32 ".",
-				 function,
-				 inode_number );
-
-				goto on_error;
-			}
 			utf16_string_segment        = &( utf16_string[ utf16_string_index ] );
 			utf16_string_segment_length = utf16_string_index;
 
@@ -4085,6 +4071,26 @@ int libfsext_internal_volume_get_file_entry_by_utf16_path(
 			}
 			utf16_string_segment_length = utf16_string_index - utf16_string_segment_length;
 
+			directory->utf16_lookup_name  = utf16_string_segment;
+			directory->lookup_name_length = utf16_string_segment_length;
+
+			if( libfsext_directory_read_file_io_handle(
+			     directory,
+			     internal_volume->io_handle,
+			     internal_volume->file_io_handle,
+			     inode,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_IO,
+				 LIBCERROR_IO_ERROR_READ_FAILED,
+				 "%s: unable to read directory from inode: %" PRIu32 ".",
+				 function,
+				 inode_number );
+
+				goto on_error;
+			}
 			if( utf16_string_segment_length == 0 )
 			{
 				result = 0;
